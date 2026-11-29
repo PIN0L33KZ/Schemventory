@@ -6,6 +6,9 @@ namespace Schemventory.App;
 internal static class Program
 {
     private const string LogContext = "(Subsystem)";
+
+    internal static DateTime ApplicationStartTime { get; } = DateTime.UtcNow;
+
     [STAThread]
     private static void Main()
     {

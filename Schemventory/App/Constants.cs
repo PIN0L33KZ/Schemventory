@@ -9,6 +9,9 @@ internal static class Constants
 
     // Application
     internal const string AppName = "Schemventory";
+    internal const string AppUrl = "https://pinoleekz.de/schemventory";
+    internal const string AppStoreProductId = "9N9B0K19G3S7";
+    internal const string AppStoreUrl = "https://www.microsoft.com/store/productId/" + AppStoreProductId + "?ocid=pdpshare";
 
     // Directories
     internal static readonly string AppDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Publisher, AppName);
@@ -20,6 +23,16 @@ internal static class Constants
     internal const string LogFilePattern = "log-.txt";
     internal const int MaxLogFiles = 10;
     internal const int LogFlushIntervalSeconds = 2;
+
+    // Discord Rich Presence
+    internal const bool DiscordEnabled = true;
+    internal const string DiscordApplicationId = "1576500382497251378";
+    internal const string DiscordRecentProjectsDetails = "🔍 Browsing projects...";
+    internal const string DiscordProjectDetailsPrefix = "📦 ";
+    internal const string DiscordDefaultState = "© " + Publisher;
+    internal const string DiscordLargeImageKey = "app_icon_512px";
+    internal const string DiscordWebsiteButtonLabel = "Website";
+    internal const string DiscordStoreButtonLabel = "Open in Microsoft Store";
 
     // Material Colours
     internal static readonly Color MissingColor = Color.FromArgb(217, 74, 74);

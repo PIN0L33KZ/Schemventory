@@ -6,6 +6,7 @@ namespace Schemventory.App;
 internal static class ApplicationBootstrapper
 {
     private const string LogContext = "(Subsystem)";
+
     internal static void Run()
     {
         ConfigureWinForms();
@@ -14,12 +15,22 @@ internal static class ApplicationBootstrapper
         DatabaseService databaseService = new();
         ItemIconService itemIconService = new();
         ItemDataProvider itemDataProvider = new();
+        DiscordPresenceService discordPresenceService = new();
 
         Log.Debug("{LogContext} Initialising database.", LogContext);
         databaseService.InitializeDatabase();
 
-        Log.Debug("{LogContext} Launching recent projects window.", LogContext);
-        Application.Run(new FRM_RecentProjects(databaseService, itemIconService, itemDataProvider));
+        try
+        {
+            discordPresenceService.Initialise();
+
+            Log.Debug("{LogContext} Launching recent projects window.", LogContext);
+            Application.Run(new FRM_RecentProjects(databaseService, itemIconService, itemDataProvider, discordPresenceService));
+        }
+        finally
+        {
+            discordPresenceService.Shutdown();
+        }
     }
 
     private static void ConfigureWinForms()

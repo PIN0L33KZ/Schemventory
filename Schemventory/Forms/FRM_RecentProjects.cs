@@ -16,8 +16,9 @@ public partial class FRM_RecentProjects : Form
     private readonly ProjectService _projectService;
     private readonly ItemIconService _itemIconService;
     private readonly ItemDataProvider _itemDataProvider;
+    private readonly DiscordPresenceService _discordPresenceService;
 
-    public FRM_RecentProjects(DatabaseService databaseService, ItemIconService itemIconService, ItemDataProvider itemDataProvider)
+    public FRM_RecentProjects(DatabaseService databaseService, ItemIconService itemIconService, ItemDataProvider itemDataProvider, DiscordPresenceService discordPresenceService)
     {
         InitializeComponent();
 
@@ -29,6 +30,7 @@ public partial class FRM_RecentProjects : Form
         _projectService = new ProjectService(databaseService);
         _itemIconService = itemIconService;
         _itemDataProvider = itemDataProvider;
+        _discordPresenceService = discordPresenceService;
     }
 
     private void FRM_RecentProjects_Load(object sender, EventArgs e)
@@ -142,7 +144,16 @@ public partial class FRM_RecentProjects : Form
 
             using FRM_MaterialList materialListForm = new(_databaseService, e.Project, _itemIconService, _itemDataProvider);
 
-            _ = materialListForm.ShowDialog();
+            _discordPresenceService.UpdatePresenceForProject(e.Project.Name);
+
+            try
+            {
+                _ = materialListForm.ShowDialog();
+            }
+            finally
+            {
+                _discordPresenceService.UpdatePresence(Constants.DiscordRecentProjectsDetails);
+            }
 
             Show();
 
@@ -193,7 +204,7 @@ public partial class FRM_RecentProjects : Form
         }
         catch(Exception exception)
         {
-            Log.Error(exception, "{LogContext} Failed to delete project. ProjectId={ProjectId}", LogContext, e.Project.Id);
+            Log.Error(exception, "{LogContext} Failed to delete project. ProjectId={ProjectId}, Name={ProjectName}", LogContext, e.Project.Id, e.Project.Name);
             throw;
         }
     }
