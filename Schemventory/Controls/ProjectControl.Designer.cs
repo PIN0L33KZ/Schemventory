@@ -1,4 +1,4 @@
-﻿namespace Schemventory;
+namespace Schemventory;
 
 partial class ProjectControl
 {
@@ -33,7 +33,9 @@ partial class ProjectControl
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         PNL_Background = new Guna.UI2.WinForms.Guna2Panel();
+        IBN_PinProject = new Guna.UI2.WinForms.Guna2ImageButton();
         IBN_DeleteProject = new Guna.UI2.WinForms.Guna2ImageButton();
         IBN_EditProject = new Guna.UI2.WinForms.Guna2ImageButton();
         PBX_ProjectIcon = new PictureBox();
@@ -53,6 +55,7 @@ partial class ProjectControl
         PNL_Background.BorderColor = Color.FromArgb(103, 99, 99);
         PNL_Background.BorderRadius = 5;
         PNL_Background.BorderThickness = 2;
+        PNL_Background.Controls.Add(IBN_PinProject);
         PNL_Background.Controls.Add(IBN_DeleteProject);
         PNL_Background.Controls.Add(IBN_EditProject);
         PNL_Background.Controls.Add(PBX_ProjectIcon);
@@ -71,6 +74,26 @@ partial class ProjectControl
         PNL_Background.TabIndex = 0;
         PNL_Background.UseTransparentBackground = true;
         // 
+        // IBN_PinProject
+        // 
+        IBN_PinProject.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        IBN_PinProject.CheckedState.ImageSize = new Size(25, 25);
+        IBN_PinProject.HoverState.ImageSize = new Size(25, 25);
+        IBN_PinProject.Image = Properties.Resources.star_stage0_25px;
+        IBN_PinProject.ImageOffset = new Point(0, 0);
+        IBN_PinProject.ImageRotate = 0F;
+        IBN_PinProject.ImageSize = new Size(25, 25);
+        IBN_PinProject.Location = new Point(610, 3);
+        IBN_PinProject.Name = "IBN_PinProject";
+        IBN_PinProject.PressedState.ImageSize = new Size(25, 25);
+        IBN_PinProject.ShadowDecoration.CustomizableEdges = customizableEdges5;
+        IBN_PinProject.Size = new Size(25, 25);
+        IBN_PinProject.TabIndex = 3;
+        TTP_Main.SetToolTip(IBN_PinProject, "Pin or unpin this project");
+        IBN_PinProject.UseTransparentBackground = true;
+        IBN_PinProject.Visible = false;
+        IBN_PinProject.Click += IBN_PinProject_Click;
+        // 
         // IBN_DeleteProject
         // 
         IBN_DeleteProject.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -80,7 +103,7 @@ partial class ProjectControl
         IBN_DeleteProject.ImageOffset = new Point(0, 0);
         IBN_DeleteProject.ImageRotate = 0F;
         IBN_DeleteProject.ImageSize = new Size(25, 25);
-        IBN_DeleteProject.Location = new Point(582, 3);
+        IBN_DeleteProject.Location = new Point(554, 3);
         IBN_DeleteProject.Name = "IBN_DeleteProject";
         IBN_DeleteProject.PressedState.ImageSize = new Size(25, 25);
         IBN_DeleteProject.ShadowDecoration.CustomizableEdges = customizableEdges1;
@@ -100,7 +123,7 @@ partial class ProjectControl
         IBN_EditProject.ImageOffset = new Point(0, 0);
         IBN_EditProject.ImageRotate = 0F;
         IBN_EditProject.ImageSize = new Size(25, 25);
-        IBN_EditProject.Location = new Point(610, 3);
+        IBN_EditProject.Location = new Point(582, 3);
         IBN_EditProject.Name = "IBN_EditProject";
         IBN_EditProject.PressedState.ImageSize = new Size(25, 25);
         IBN_EditProject.ShadowDecoration.CustomizableEdges = customizableEdges2;
@@ -165,7 +188,7 @@ partial class ProjectControl
         LBL_ProjectName.ForeColor = Color.FromArgb(194, 165, 142);
         LBL_ProjectName.Location = new Point(64, 3);
         LBL_ProjectName.Name = "LBL_ProjectName";
-        LBL_ProjectName.Size = new Size(509, 33);
+        LBL_ProjectName.Size = new Size(481, 33);
         LBL_ProjectName.TabIndex = 0;
         LBL_ProjectName.Text = "ProjectName";
         LBL_ProjectName.TextAlign = ContentAlignment.MiddleLeft;
@@ -207,5 +230,6 @@ partial class ProjectControl
     private PictureBox PBX_ProjectIcon;
     private Guna.UI2.WinForms.Guna2ImageButton IBN_EditProject;
     private Guna.UI2.WinForms.Guna2ImageButton IBN_DeleteProject;
+    private Guna.UI2.WinForms.Guna2ImageButton IBN_PinProject;
     private ToolTip TTP_Main;
 }

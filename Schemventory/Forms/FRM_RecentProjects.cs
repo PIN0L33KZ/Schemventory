@@ -1,4 +1,4 @@
-﻿using Schemventory.App;
+using Schemventory.App;
 using Schemventory.Data;
 using Schemventory.Data.EventArguments;
 using Schemventory.Forms;
@@ -124,6 +124,7 @@ public partial class FRM_RecentProjects : Form
             projectControl.ControlClicked += ProjectControl_ControlClicked;
             projectControl.EditRequested += ProjectControl_EditRequested;
             projectControl.DeleteRequested += ProjectControl_DeleteRequested;
+            projectControl.PinRequested += ProjectControl_PinRequested;
 
             projectControls.Add(projectControl);
         }
@@ -186,6 +187,25 @@ public partial class FRM_RecentProjects : Form
         }
 
         Log.Information("{LogContext} Project edited. ProjectId={ProjectId}", LogContext, e.Project.Id);
+        LoadProjects();
+    }
+
+    private void ProjectControl_PinRequested(object? sender, ProjectControlEventArgs e)
+    {
+        var isPinned = !e.Project.IsPinned;
+
+        try
+        {
+            _projectService.SetPinned(e.Project.Id, isPinned);
+        }
+        catch(Exception exception)
+        {
+            Log.Error(exception, "{LogContext} Failed to update project pin state. ProjectId={ProjectId}", LogContext, e.Project.Id);
+            _ = MessageBox.Show($"The project pin state could not be updated.\n\n{exception.Message}", WindowName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        e.Project.IsPinned = isPinned;
         LoadProjects();
     }
 

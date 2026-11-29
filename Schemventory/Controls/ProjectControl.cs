@@ -1,4 +1,4 @@
-﻿using Schemventory.Data;
+using Schemventory.Data;
 using Schemventory.Data.EventArguments;
 using Serilog;
 
@@ -15,6 +15,7 @@ public partial class ProjectControl : UserControl
     public event EventHandler<ProjectControlEventArgs>? ControlClicked;
     public event EventHandler<ProjectControlEventArgs>? EditRequested;
     public event EventHandler<ProjectControlEventArgs>? DeleteRequested;
+    public event EventHandler<ProjectControlEventArgs>? PinRequested;
 
     public ProjectControl(Project project)
     {
@@ -54,6 +55,7 @@ public partial class ProjectControl : UserControl
 
         IBN_EditProject.Show();
         IBN_DeleteProject.Show();
+        IBN_PinProject.Show();
         PNL_Background.BorderColor = Color.FromArgb(162, 123, 90);
 
         _hoverTimer.Start();
@@ -74,6 +76,7 @@ public partial class ProjectControl : UserControl
 
         IBN_EditProject.Hide();
         IBN_DeleteProject.Hide();
+        IBN_PinProject.Visible = _project.IsPinned;
         PNL_Background.BorderColor = Color.FromArgb(103, 99, 99);
     }
 
@@ -89,6 +92,9 @@ public partial class ProjectControl : UserControl
 
         LBL_CreatedAt.Text = $"Created: {createdAtLocal:dd.MM.yyyy HH:mm}";
         LBL_LastOpened.Text = $"Last opened: {lastOpenedAtLocal:dd.MM.yyyy HH:mm}";
+
+        IBN_PinProject.Image = _project.IsPinned ? Properties.Resources.star_stage1_25px : Properties.Resources.star_stage0_25px;
+        IBN_PinProject.Visible = _project.IsPinned || _isHovered;
 
         if(string.IsNullOrWhiteSpace(_project.SchematicPath))
         {
@@ -136,6 +142,12 @@ public partial class ProjectControl : UserControl
     {
         Log.Debug("{LogContext} Project deletion requested. ProjectId={ProjectId}", LogContext, _project.Id);
         DeleteRequested?.Invoke(this, new ProjectControlEventArgs(_project));
+    }
+
+    private void IBN_PinProject_Click(object sender, EventArgs e)
+    {
+        Log.Debug("{LogContext} Project pin change requested. ProjectId={ProjectId}", LogContext, _project.Id);
+        PinRequested?.Invoke(this, new ProjectControlEventArgs(_project));
     }
 
     private void ProjectControl_Disposed(object? sender, EventArgs e)

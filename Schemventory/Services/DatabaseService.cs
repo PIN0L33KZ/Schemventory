@@ -76,7 +76,8 @@ public class DatabaseService
                 Name TEXT NOT NULL,
                 SchematicPath TEXT NULL,
                 CreatedAtUtc TEXT NOT NULL,
-                LastOpenedAtUtc TEXT NOT NULL
+                LastOpenedAtUtc TEXT NOT NULL,
+                IsPinned INTEGER NOT NULL DEFAULT 0 CHECK (IsPinned IN (0, 1))
             );";
 
         using SqliteCommand command = connection.CreateCommand();
@@ -86,6 +87,16 @@ public class DatabaseService
 
     private static void MigrateProjectsTable(SqliteConnection connection)
     {
+        if(!ColumnExists(connection, "Projects", "IsPinned"))
+        {
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "ALTER TABLE Projects ADD COLUMN IsPinned INTEGER NOT NULL DEFAULT 0 CHECK (IsPinned IN (0, 1));";
+
+            _ = command.ExecuteNonQuery();
+
+            Log.Information("{LogContext} Added Projects.IsPinned column.", LogContext);
+        }
+
         if(ColumnAllowsNull(connection, "Projects", "SchematicPath"))
             return;
 
@@ -109,7 +120,8 @@ public class DatabaseService
                             Name TEXT NOT NULL,
                             SchematicPath TEXT NULL,
                             CreatedAtUtc TEXT NOT NULL,
-                            LastOpenedAtUtc TEXT NOT NULL
+                            LastOpenedAtUtc TEXT NOT NULL,
+                            IsPinned INTEGER NOT NULL DEFAULT 0 CHECK (IsPinned IN (0, 1))
                         );";
 
                     _ = createCommand.ExecuteNonQuery();
@@ -125,14 +137,16 @@ public class DatabaseService
                             Name,
                             SchematicPath,
                             CreatedAtUtc,
-                            LastOpenedAtUtc
+                            LastOpenedAtUtc,
+                            IsPinned
                         )
                         SELECT
                             Id,
                             Name,
                             SchematicPath,
                             CreatedAtUtc,
-                            LastOpenedAtUtc
+                            LastOpenedAtUtc,
+                            IsPinned
                         FROM Projects;";
 
                     _ = copyCommand.ExecuteNonQuery();

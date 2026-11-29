@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.Sqlite;
+using Microsoft.Data.Sqlite;
 using Schemventory.Data;
 using Serilog;
 
@@ -27,7 +27,8 @@ internal class ProjectService
             Name,
             SchematicPath,
             CreatedAtUtc,
-            LastOpenedAtUtc
+            LastOpenedAtUtc,
+            IsPinned
         )
         VALUES
         (
@@ -35,7 +36,8 @@ internal class ProjectService
             $name,
             $schematicPath,
             $createdAtUtc,
-            $lastOpenedAtUtc
+            $lastOpenedAtUtc,
+            $isPinned
         );";
 
         SqliteParameter idParameter = command.Parameters.Add("$id", SqliteType.Text);
@@ -47,6 +49,7 @@ internal class ProjectService
         _ = command.Parameters.AddWithValue("$name", project.Name);
         _ = command.Parameters.AddWithValue("$createdAtUtc", project.CreatedAtUtc.ToString("O"));
         _ = command.Parameters.AddWithValue("$lastOpenedAtUtc", project.LastOpenedAtUtc.ToString("O"));
+        _ = command.Parameters.AddWithValue("$isPinned", project.IsPinned ? 1 : 0);
 
         _ = command.ExecuteNonQuery();
 
@@ -107,6 +110,32 @@ internal class ProjectService
             throw new InvalidOperationException($"Project '{projectId}' does not exist.");
     }
 
+    public void SetPinned(Guid projectId, bool isPinned)
+    {
+        using SqliteConnection connection = _databaseService.CreateConnection();
+        using SqliteCommand command = connection.CreateCommand();
+
+        command.CommandText = @"
+        UPDATE Projects
+        SET IsPinned = $isPinned
+        WHERE Id = $id COLLATE NOCASE;";
+
+        _ = command.Parameters.AddWithValue("$isPinned", isPinned ? 1 : 0);
+
+        SqliteParameter idParameter = command.Parameters.Add("$id", SqliteType.Text);
+        idParameter.Value = projectId.ToString("D");
+
+        var affectedRows = command.ExecuteNonQuery();
+
+        if(affectedRows == 0)
+        {
+            Log.Warning("{LogContext} Project pin update failed because the project does not exist. ProjectId={ProjectId}", LogContext, projectId);
+            throw new InvalidOperationException($"Project '{projectId}' does not exist.");
+        }
+
+        Log.Information("{LogContext} Project pin state updated. ProjectId={ProjectId}, IsPinned={IsPinned}", LogContext, projectId, isPinned);
+    }
+
     public void Delete(Guid projectId)
     {
         using SqliteConnection connection = _databaseService.CreateConnection();
@@ -143,9 +172,10 @@ internal class ProjectService
                 Name,
                 SchematicPath,
                 CreatedAtUtc,
-                LastOpenedAtUtc
+                LastOpenedAtUtc,
+                IsPinned
             FROM Projects
-            ORDER BY LastOpenedAtUtc DESC;";
+            ORDER BY IsPinned DESC, LastOpenedAtUtc DESC;";
 
         using SqliteDataReader reader = command.ExecuteReader();
 
@@ -157,7 +187,8 @@ internal class ProjectService
                 Name = reader.GetString(1),
                 SchematicPath = reader.IsDBNull(2) ? null : reader.GetString(2),
                 CreatedAtUtc = reader.GetDateTime(3),
-                LastOpenedAtUtc = reader.GetDateTime(4)
+                LastOpenedAtUtc = reader.GetDateTime(4),
+                IsPinned = reader.GetInt32(5) != 0
             };
 
             projects.Add(project);
