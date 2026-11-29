@@ -19,6 +19,8 @@ public partial class FRM_MaterialList : Form
     private IReadOnlyCollection<ProjectMaterial> _materials = [];
     private List<ProjectMaterial> _viewMaterials = [];
     private bool _loadingFilterSettings;
+    private bool _materialViewReady;
+    private string _searchFilter = string.Empty;
     private int? _pendingScrollOffset;
     private long _lastScrollInputTick;
 
@@ -59,7 +61,9 @@ public partial class FRM_MaterialList : Form
             LoadMaterialList();
             LoadFilterSettings();
             FillProjectData();
+            _searchFilter = TBX_SearchFilter.Text.Trim();
             ApplyMaterialView(resetScrollPosition: true);
+            _materialViewReady = true;
 
             await Task.Yield();
 
@@ -261,6 +265,7 @@ public partial class FRM_MaterialList : Form
 
         _viewMaterials = _materials
             .Where(ShouldShowMaterial)
+            .Where(MatchesSearchFilter)
             .OrderBy(x => GetStateSortOrder(x.State))
             .ThenBy(x => IsOpenMaterial(x) ? x.SortOrder ?? int.MaxValue : 0)
             .ThenByDescending(x => x.RequiredAmount)
@@ -288,6 +293,16 @@ public partial class FRM_MaterialList : Form
             ProjectMaterialState.Ignored => FPN_Ignored.Checked,
             _ => false
         };
+    }
+
+    private bool MatchesSearchFilter(ProjectMaterial material)
+    {
+        return string.IsNullOrEmpty(_searchFilter) || MatchesItemSearch(material.ItemId) || MatchesItemSearch(material.ReplacementItemId);
+    }
+
+    private bool MatchesItemSearch(string? itemId)
+    {
+        return !string.IsNullOrWhiteSpace(itemId) && (ItemIdService.GetFullId(itemId).Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) || ItemIdService.GetDisplayName(itemId).Contains(_searchFilter, StringComparison.OrdinalIgnoreCase));
     }
 
     private static bool IsOpenMaterial(ProjectMaterial material)
@@ -394,6 +409,40 @@ public partial class FRM_MaterialList : Form
 
         if(VSB_Main.Value != scrollValue)
             VSB_Main.Value = scrollValue;
+    }
+
+    private void TBX_SearchFilter_TextChanged(object? sender, EventArgs e)
+    {
+        if(!_materialViewReady)
+            return;
+
+        TMR_SearchDebounce.Stop();
+
+        if(string.IsNullOrWhiteSpace(TBX_SearchFilter.Text))
+        {
+            _searchFilter = string.Empty;
+            ApplyMaterialView(resetScrollPosition: true);
+            return;
+        }
+
+        TMR_SearchDebounce.Start();
+    }
+
+    private void TMR_SearchDebounce_Tick(object? sender, EventArgs e)
+    {
+        TMR_SearchDebounce.Stop();
+
+        if(!_materialViewReady)
+            return;
+
+        _searchFilter = TBX_SearchFilter.Text.Trim();
+        ApplyMaterialView(resetScrollPosition: true);
+    }
+
+    private void FRM_MaterialList_FormClosed(object? sender, FormClosedEventArgs e)
+    {
+        _materialViewReady = false;
+        TMR_SearchDebounce.Stop();
     }
 
     private void FilterPanel_CheckedChanged(object? sender, EventArgs e)

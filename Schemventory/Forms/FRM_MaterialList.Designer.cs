@@ -30,18 +30,23 @@ partial class FRM_MaterialList
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FRM_MaterialList));
         PNL_ProjectInfo = new Guna.UI2.WinForms.Guna2Panel();
-        LBL_DifferentMaterialsCount = new Label();
-        LBL_TotalBlocks = new Label();
+        TLP_LayoutTop = new TableLayoutPanel();
+        TBX_SearchFilter = new Guna.UI2.WinForms.Guna2TextBox();
         LBL_ProjectName = new Label();
+        LBL_TotalBlocks = new Label();
+        LBL_DifferentMaterialsCount = new Label();
         PNL_MaterialList = new Schemventory.Controls.VirtualMaterialPanel();
         VSB_Main = new Guna.UI2.WinForms.Guna2VScrollBar();
         TMR_ScrollUpdate = new System.Windows.Forms.Timer(components);
+        TMR_SearchDebounce = new System.Windows.Forms.Timer(components);
         IBN_About = new Guna.UI2.WinForms.Guna2ImageButton();
         TTP_Main = new ToolTip(components);
         BTN_AddMaterial = new Guna.UI2.WinForms.Guna2ImageButton();
@@ -51,6 +56,7 @@ partial class FRM_MaterialList
         FPN_Replaced = new Schemventory.Controls.FilterPanel();
         FPN_Missing = new Schemventory.Controls.FilterPanel();
         PNL_ProjectInfo.SuspendLayout();
+        TLP_LayoutTop.SuspendLayout();
         SuspendLayout();
         // 
         // PNL_ProjectInfo
@@ -60,56 +66,115 @@ partial class FRM_MaterialList
         PNL_ProjectInfo.BorderColor = Color.FromArgb(103, 99, 99);
         PNL_ProjectInfo.BorderRadius = 5;
         PNL_ProjectInfo.BorderThickness = 2;
-        PNL_ProjectInfo.Controls.Add(LBL_DifferentMaterialsCount);
-        PNL_ProjectInfo.Controls.Add(LBL_TotalBlocks);
-        PNL_ProjectInfo.Controls.Add(LBL_ProjectName);
-        PNL_ProjectInfo.CustomizableEdges = customizableEdges1;
+        PNL_ProjectInfo.Controls.Add(TLP_LayoutTop);
+        PNL_ProjectInfo.CustomizableEdges = customizableEdges3;
         PNL_ProjectInfo.FillColor = Color.FromArgb(58, 55, 55);
         PNL_ProjectInfo.Location = new Point(12, 12);
         PNL_ProjectInfo.Name = "PNL_ProjectInfo";
-        PNL_ProjectInfo.ShadowDecoration.CustomizableEdges = customizableEdges2;
+        PNL_ProjectInfo.ShadowDecoration.CustomizableEdges = customizableEdges4;
         PNL_ProjectInfo.Size = new Size(975, 55);
         PNL_ProjectInfo.TabIndex = 0;
         PNL_ProjectInfo.UseTransparentBackground = true;
         // 
-        // LBL_DifferentMaterialsCount
+        // TLP_LayoutTop
         // 
-        LBL_DifferentMaterialsCount.AutoEllipsis = true;
-        LBL_DifferentMaterialsCount.AutoSize = true;
-        LBL_DifferentMaterialsCount.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Bold);
-        LBL_DifferentMaterialsCount.ForeColor = Color.FromArgb(235, 234, 234);
-        LBL_DifferentMaterialsCount.Location = new Point(13, 27);
-        LBL_DifferentMaterialsCount.Name = "LBL_DifferentMaterialsCount";
-        LBL_DifferentMaterialsCount.Size = new Size(309, 20);
-        LBL_DifferentMaterialsCount.TabIndex = 0;
-        LBL_DifferentMaterialsCount.Text = "Different material count: DifferentMaterial";
-        TTP_Main.SetToolTip(LBL_DifferentMaterialsCount, "Amount of different materials used in this project");
+        TLP_LayoutTop.ColumnCount = 3;
+        TLP_LayoutTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+        TLP_LayoutTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
+        TLP_LayoutTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+        TLP_LayoutTop.Controls.Add(TBX_SearchFilter, 1, 0);
+        TLP_LayoutTop.Controls.Add(LBL_ProjectName, 2, 0);
+        TLP_LayoutTop.Controls.Add(LBL_TotalBlocks, 0, 0);
+        TLP_LayoutTop.Controls.Add(LBL_DifferentMaterialsCount, 0, 1);
+        TLP_LayoutTop.Dock = DockStyle.Fill;
+        TLP_LayoutTop.GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
+        TLP_LayoutTop.Location = new Point(0, 0);
+        TLP_LayoutTop.Margin = new Padding(0);
+        TLP_LayoutTop.Name = "TLP_LayoutTop";
+        TLP_LayoutTop.Padding = new Padding(10, 4, 10, 4);
+        TLP_LayoutTop.RowCount = 2;
+        TLP_LayoutTop.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        TLP_LayoutTop.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        TLP_LayoutTop.Size = new Size(975, 55);
+        TLP_LayoutTop.TabIndex = 0;
+        // 
+        // TBX_SearchFilter
+        // 
+        TBX_SearchFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        TBX_SearchFilter.Animated = true;
+        TBX_SearchFilter.BackColor = Color.Transparent;
+        TBX_SearchFilter.BorderColor = Color.FromArgb(103, 99, 99);
+        TBX_SearchFilter.BorderRadius = 5;
+        TBX_SearchFilter.BorderThickness = 2;
+        TBX_SearchFilter.CustomizableEdges = customizableEdges1;
+        TBX_SearchFilter.DefaultText = "";
+        TBX_SearchFilter.DisabledState.BorderColor = Color.FromArgb(80, 76, 76);
+        TBX_SearchFilter.DisabledState.FillColor = Color.FromArgb(80, 76, 76);
+        TBX_SearchFilter.DisabledState.ForeColor = Color.FromArgb(151, 148, 148);
+        TBX_SearchFilter.DisabledState.PlaceholderForeColor = Color.FromArgb(80, 76, 76);
+        TBX_SearchFilter.FillColor = Color.FromArgb(80, 76, 76);
+        TBX_SearchFilter.FocusedState.BorderColor = Color.FromArgb(162, 123, 90);
+        TBX_SearchFilter.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+        TBX_SearchFilter.ForeColor = Color.FromArgb(235, 234, 234);
+        TBX_SearchFilter.HoverState.BorderColor = Color.FromArgb(194, 165, 142);
+        TBX_SearchFilter.IconLeft = Properties.Resources.search_25px;
+        TBX_SearchFilter.IconLeftSize = new Size(25, 25);
+        TBX_SearchFilter.Location = new Point(331, 11);
+        TBX_SearchFilter.Margin = new Padding(3, 4, 3, 4);
+        TBX_SearchFilter.Name = "TBX_SearchFilter";
+        TBX_SearchFilter.PlaceholderForeColor = Color.FromArgb(151, 148, 148);
+        TBX_SearchFilter.PlaceholderText = "Search materials";
+        TLP_LayoutTop.SetRowSpan(TBX_SearchFilter, 2);
+        TBX_SearchFilter.SelectedText = "";
+        TBX_SearchFilter.ShadowDecoration.CustomizableEdges = customizableEdges2;
+        TBX_SearchFilter.Size = new Size(312, 33);
+        TBX_SearchFilter.TabIndex = 0;
+        TBX_SearchFilter.TextChanged += TBX_SearchFilter_TextChanged;
+        // 
+        // LBL_ProjectName
+        // 
+        LBL_ProjectName.AutoEllipsis = true;
+        LBL_ProjectName.Dock = DockStyle.Fill;
+        LBL_ProjectName.Font = new Font("Leelawadee UI", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+        LBL_ProjectName.ForeColor = Color.FromArgb(162, 123, 90);
+        LBL_ProjectName.Location = new Point(646, 4);
+        LBL_ProjectName.Margin = new Padding(0);
+        LBL_ProjectName.Name = "LBL_ProjectName";
+        TLP_LayoutTop.SetRowSpan(LBL_ProjectName, 2);
+        LBL_ProjectName.Size = new Size(319, 47);
+        LBL_ProjectName.TabIndex = 0;
+        LBL_ProjectName.Text = "Project name";
+        LBL_ProjectName.TextAlign = ContentAlignment.MiddleRight;
         // 
         // LBL_TotalBlocks
         // 
         LBL_TotalBlocks.AutoEllipsis = true;
-        LBL_TotalBlocks.AutoSize = true;
+        LBL_TotalBlocks.Dock = DockStyle.Fill;
         LBL_TotalBlocks.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Bold);
         LBL_TotalBlocks.ForeColor = Color.FromArgb(235, 234, 234);
-        LBL_TotalBlocks.Location = new Point(13, 7);
+        LBL_TotalBlocks.Location = new Point(10, 4);
+        LBL_TotalBlocks.Margin = new Padding(0);
         LBL_TotalBlocks.Name = "LBL_TotalBlocks";
-        LBL_TotalBlocks.Size = new Size(218, 20);
+        LBL_TotalBlocks.Size = new Size(318, 23);
         LBL_TotalBlocks.TabIndex = 0;
         LBL_TotalBlocks.Text = "Total block count: BlockCount";
-        TTP_Main.SetToolTip(LBL_TotalBlocks, "Amout of different materials used in this project");
+        LBL_TotalBlocks.TextAlign = ContentAlignment.MiddleLeft;
+        TTP_Main.SetToolTip(LBL_TotalBlocks, "Amount of total blocks used in this project");
         // 
-        // LBL_ProjectName
+        // LBL_DifferentMaterialsCount
         // 
-        LBL_ProjectName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        LBL_ProjectName.AutoEllipsis = true;
-        LBL_ProjectName.Font = new Font("Leelawadee UI", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-        LBL_ProjectName.ForeColor = Color.FromArgb(162, 123, 90);
-        LBL_ProjectName.Location = new Point(328, 7);
-        LBL_ProjectName.Name = "LBL_ProjectName";
-        LBL_ProjectName.Size = new Size(635, 37);
-        LBL_ProjectName.TabIndex = 0;
-        LBL_ProjectName.Text = "Project name";
-        LBL_ProjectName.TextAlign = ContentAlignment.MiddleRight;
+        LBL_DifferentMaterialsCount.AutoEllipsis = true;
+        LBL_DifferentMaterialsCount.Dock = DockStyle.Fill;
+        LBL_DifferentMaterialsCount.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Bold);
+        LBL_DifferentMaterialsCount.ForeColor = Color.FromArgb(235, 234, 234);
+        LBL_DifferentMaterialsCount.Location = new Point(10, 27);
+        LBL_DifferentMaterialsCount.Margin = new Padding(0);
+        LBL_DifferentMaterialsCount.Name = "LBL_DifferentMaterialsCount";
+        LBL_DifferentMaterialsCount.Size = new Size(318, 24);
+        LBL_DifferentMaterialsCount.TabIndex = 0;
+        LBL_DifferentMaterialsCount.Text = "Different material count: DifferentMaterial";
+        LBL_DifferentMaterialsCount.TextAlign = ContentAlignment.MiddleLeft;
+        TTP_Main.SetToolTip(LBL_DifferentMaterialsCount, "Amount of different materials used in this project");
         // 
         // PNL_MaterialList
         // 
@@ -147,6 +212,11 @@ partial class FRM_MaterialList
         TMR_ScrollUpdate.Interval = 30;
         TMR_ScrollUpdate.Tick += TMR_ScrollUpdate_Tick;
         // 
+        // TMR_SearchDebounce
+        // 
+        TMR_SearchDebounce.Interval = 250;
+        TMR_SearchDebounce.Tick += TMR_SearchDebounce_Tick;
+        // 
         // IBN_About
         // 
         IBN_About.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
@@ -160,7 +230,7 @@ partial class FRM_MaterialList
         IBN_About.Location = new Point(969, 549);
         IBN_About.Name = "IBN_About";
         IBN_About.PressedState.ImageSize = new Size(25, 25);
-        IBN_About.ShadowDecoration.CustomizableEdges = customizableEdges3;
+        IBN_About.ShadowDecoration.CustomizableEdges = customizableEdges5;
         IBN_About.Size = new Size(30, 30);
         IBN_About.TabIndex = 5;
         TTP_Main.SetToolTip(IBN_About, "About this software");
@@ -191,7 +261,7 @@ partial class FRM_MaterialList
         BTN_AddMaterial.Location = new Point(5, 547);
         BTN_AddMaterial.Name = "BTN_AddMaterial";
         BTN_AddMaterial.PressedState.ImageSize = new Size(30, 30);
-        BTN_AddMaterial.ShadowDecoration.CustomizableEdges = customizableEdges4;
+        BTN_AddMaterial.ShadowDecoration.CustomizableEdges = customizableEdges6;
         BTN_AddMaterial.Size = new Size(30, 30);
         BTN_AddMaterial.TabIndex = 4;
         TTP_Main.SetToolTip(BTN_AddMaterial, "Add custom materials");
@@ -285,11 +355,12 @@ partial class FRM_MaterialList
         Opacity = 0D;
         StartPosition = FormStartPosition.CenterScreen;
         Text = "FRM_MaterialList";
+        FormClosed += FRM_MaterialList_FormClosed;
         Load += FRM_MaterialList_Load;
         ResizeBegin += FRM_MaterialList_ResizeBegin;
         ResizeEnd += FRM_MaterialList_ResizeEnd;
         PNL_ProjectInfo.ResumeLayout(false);
-        PNL_ProjectInfo.PerformLayout();
+        TLP_LayoutTop.ResumeLayout(false);
         ResumeLayout(false);
     }
 
@@ -302,6 +373,7 @@ partial class FRM_MaterialList
     private Schemventory.Controls.VirtualMaterialPanel PNL_MaterialList;
     private Guna.UI2.WinForms.Guna2VScrollBar VSB_Main;
     private System.Windows.Forms.Timer TMR_ScrollUpdate;
+    private System.Windows.Forms.Timer TMR_SearchDebounce;
     private Guna.UI2.WinForms.Guna2ImageButton IBN_About;
     private ToolTip TTP_Main;
     private Label LBL_FilterWarn;
@@ -310,4 +382,6 @@ partial class FRM_MaterialList
     private Controls.FilterPanel FPN_Ignored;
     private Controls.FilterPanel FPN_Collected;
     private Guna.UI2.WinForms.Guna2ImageButton BTN_AddMaterial;
+    private TableLayoutPanel TLP_LayoutTop;
+    private Guna.UI2.WinForms.Guna2TextBox TBX_SearchFilter;
 }
