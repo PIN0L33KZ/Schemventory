@@ -13,6 +13,8 @@ public partial class FRM_NewProject : Form
     private readonly MaterialImportService _materialImportService;
     private readonly Project? _currentProject;
 
+    public Project? CreatedProject { get; private set; }
+
     private bool IsEditMode => _currentProject is not null;
 
     private string WindowName => IsEditMode ? $"Update project - {Constants.AppName}" : $"New project - {Constants.AppName}";
@@ -86,18 +88,9 @@ public partial class FRM_NewProject : Form
         }
         catch(Exception exception)
         {
-            Log.Error(
-                exception,
-                "{LogContext} Failed to save project. EditMode={EditMode}, ProjectId={ProjectId}",
-                LogContext,
-                IsEditMode,
-                _currentProject?.Id);
+            Log.Error(exception, "{LogContext} Failed to save project. EditMode={EditMode}, ProjectId={ProjectId}", LogContext, IsEditMode, _currentProject?.Id);
 
-            _ = MessageBox.Show(
-                $"The project could not be saved.\n\n{exception.Message}",
-                WindowName,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+            _ = MessageBox.Show($"The project could not be saved.\n\n{exception.Message}", WindowName, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -122,12 +115,9 @@ public partial class FRM_NewProject : Form
 
         _projectPersistenceService.Create(project, materials);
 
-        Log.Information(
-            "{LogContext} Project created. ProjectId={ProjectId}, CreationMode={CreationMode}, MaterialCount={MaterialCount}",
-            LogContext,
-            project.Id,
-            useSchematic ? "Schematic" : "Empty",
-            materials.Count);
+        CreatedProject = project;
+
+        Log.Information("{LogContext} Project created. ProjectId={ProjectId}, CreationMode={CreationMode}, MaterialCount={MaterialCount}", LogContext, project.Id, useSchematic ? "Schematic" : "Empty", materials.Count);
     }
 
     private bool UpdateProject()
@@ -140,11 +130,7 @@ public partial class FRM_NewProject : Form
         var newSchematicPath = useSchematic ? TBX_SchematicFilePath.Text.Trim() : null;
         var schematicChanged = !string.Equals(_currentProject.SchematicPath, newSchematicPath, StringComparison.OrdinalIgnoreCase);
 
-        Log.Debug(
-            "{LogContext} Updating project. ProjectId={ProjectId}, SchematicChanged={SchematicChanged}",
-            LogContext,
-            _currentProject.Id,
-            schematicChanged);
+        Log.Debug("{LogContext} Updating project. ProjectId={ProjectId}, SchematicChanged={SchematicChanged}", LogContext, _currentProject.Id, schematicChanged);
 
         if(schematicChanged && !ConfirmSchematicChange(newSchematicPath))
             return false;
@@ -200,19 +186,12 @@ public partial class FRM_NewProject : Form
                   "Adding a schematic will replace the current material list, including manually added materials.\n\n" +
                   "Do you want to continue?";
 
-        DialogResult result = MessageBox.Show(
-            message,
-            $"Change schematic - {Constants.AppName}",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Warning);
+        DialogResult result = MessageBox.Show(message, $"Change schematic - {Constants.AppName}", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
         if(result == DialogResult.Yes)
             return true;
 
-        Log.Debug(
-            "{LogContext} Project update cancelled because schematic change was not confirmed. ProjectId={ProjectId}",
-            LogContext,
-            _currentProject.Id);
+        Log.Debug("{LogContext} Project update cancelled because schematic change was not confirmed. ProjectId={ProjectId}", LogContext, _currentProject.Id);
 
         return false;
     }
@@ -278,10 +257,7 @@ public partial class FRM_NewProject : Form
 
         var schematicChanged = !IsEditMode ||
                                _currentProject is null ||
-                               !string.Equals(
-                                   _currentProject.SchematicPath,
-                                   schematicFilePath,
-                                   StringComparison.OrdinalIgnoreCase);
+                               !string.Equals(_currentProject.SchematicPath, schematicFilePath, StringComparison.OrdinalIgnoreCase);
 
         if(!schematicChanged)
             return true;
@@ -324,7 +300,6 @@ public partial class FRM_NewProject : Form
 
         TBX_SchematicFilePath.Enabled = schematicRequired;
         BTN_SelectSchematicFilePath.Enabled = schematicRequired;
-
         TBX_SchematicFilePath.PlaceholderText = schematicRequired
             ? "Select a schematic file..."
             : "No schematic file required";

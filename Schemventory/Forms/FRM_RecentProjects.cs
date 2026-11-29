@@ -51,10 +51,10 @@ public partial class FRM_RecentProjects : Form
 
         using FRM_NewProject newProjectForm = new(_databaseService);
 
-        if(newProjectForm.ShowDialog() == DialogResult.OK)
+        if(newProjectForm.ShowDialog() == DialogResult.OK && newProjectForm.CreatedProject is Project project)
         {
             Log.Debug("{LogContext} New project dialog completed successfully.", LogContext);
-            LoadProjects();
+            OpenProject(project);
         }
         else
         {
@@ -131,20 +131,20 @@ public partial class FRM_RecentProjects : Form
         return projectControls;
     }
 
-    private void ProjectControl_ControlClicked(object? sender, ProjectControlEventArgs e)
+    private void OpenProject(Project project)
     {
-        Log.Debug("{LogContext} Project opened. ProjectId={ProjectId}, Name={ProjectName}", LogContext, e.Project.Id, e.Project.Name);
+        Log.Debug("{LogContext} Project opened. ProjectId={ProjectId}, Name={ProjectName}", LogContext, project.Id, project.Name);
 
         try
         {
-            e.Project.LastOpenedAtUtc = DateTime.UtcNow;
-            _projectService.UpdateLastOpened(e.Project.Id);
+            project.LastOpenedAtUtc = DateTime.UtcNow;
+            _projectService.UpdateLastOpened(project.Id);
 
             Hide();
 
-            using FRM_MaterialList materialListForm = new(_databaseService, e.Project, _itemIconService, _itemDataProvider);
+            using FRM_MaterialList materialListForm = new(_databaseService, project, _itemIconService, _itemDataProvider);
 
-            _discordPresenceService.UpdatePresenceForProject(e.Project.Name);
+            _discordPresenceService.UpdatePresenceForProject(project.Name);
 
             try
             {
@@ -157,15 +157,20 @@ public partial class FRM_RecentProjects : Form
 
             Show();
 
-            Log.Debug("{LogContext} Returned from material list. ProjectId={ProjectId}", LogContext, e.Project.Id);
+            Log.Debug("{LogContext} Returned from material list. ProjectId={ProjectId}", LogContext, project.Id);
 
             LoadProjects();
         }
         catch(Exception exception)
         {
-            Log.Error(exception, "{LogContext} Failed to open project. ProjectId={ProjectId}", LogContext, e.Project.Id);
+            Log.Error(exception, "{LogContext} Failed to open project. ProjectId={ProjectId}, Name={ProjectName}", LogContext, project.Id, project.Name);
             throw;
         }
+    }
+
+    private void ProjectControl_ControlClicked(object? sender, ProjectControlEventArgs e)
+    {
+        OpenProject(e.Project);
     }
 
     private void ProjectControl_EditRequested(object? sender, ProjectControlEventArgs e)
