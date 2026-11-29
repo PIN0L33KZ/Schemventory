@@ -1,5 +1,4 @@
-﻿
-using Schemventory.App;
+﻿using Schemventory.App;
 using Schemventory.Forms;
 using Schemventory.Services;
 using Serilog;
@@ -13,8 +12,8 @@ public partial class MaterialControl : UserControl
     private readonly ItemIconService _itemIconService;
     private readonly ItemDataProvider _itemDataProvider;
     private readonly ProjectMaterialService _projectMaterialService;
-    private readonly System.Windows.Forms.Timer _hoverTimer;
 
+    private bool _hoverEnabled = true;
     private bool _isHovered;
     private bool _hasBeenBound;
     private int _bindingVersion;
@@ -35,12 +34,6 @@ public partial class MaterialControl : UserControl
         _itemDataProvider = itemDataProvider;
         _projectMaterialService = projectMaterialService;
 
-        _hoverTimer = new System.Windows.Forms.Timer
-        {
-            Interval = 50
-        };
-
-        _hoverTimer.Tick += HoverTimer_Tick;
         Disposed += MaterialControl_Disposed;
 
         RegisterEvents(this);
@@ -124,12 +117,15 @@ public partial class MaterialControl : UserControl
         TTP_Main.Active = enabled;
     }
 
-    private void HoverTimer_Tick(object? sender, EventArgs e)
+    public void SetHoverEnabled(bool enabled)
     {
-        if(RectangleToScreen(ClientRectangle).Contains(Cursor.Position))
+        if(_hoverEnabled == enabled)
             return;
 
-        EndHover();
+        _hoverEnabled = enabled;
+
+        if(!enabled)
+            EndHover();
     }
 
     private async void MaterialControl_Load(object sender, EventArgs e)
@@ -211,7 +207,7 @@ public partial class MaterialControl : UserControl
 
     private void HoverStart(object? sender, EventArgs e)
     {
-        if(BoundMaterial is null || _isHovered)
+        if(!_hoverEnabled || BoundMaterial is null || _isHovered)
             return;
 
         _isHovered = true;
@@ -219,9 +215,20 @@ public partial class MaterialControl : UserControl
         IBN_MoreOptions.Show();
 
         PNL_Background.BorderColor = GetStateColor();
-        PNL_Background.FillColor3 = GetStateColor();
+    }
 
-        _hoverTimer.Start();
+    private void HoverLeave(object? sender, EventArgs e)
+    {
+        if(!_isHovered)
+            return;
+
+        Rectangle visibleBounds = RectangleToScreen(ClientRectangle);
+
+        if(Parent is Control parent)
+            visibleBounds = Rectangle.Intersect(visibleBounds, parent.RectangleToScreen(parent.ClientRectangle));
+
+        if(!visibleBounds.Contains(Cursor.Position))
+            EndHover();
     }
 
     private void MouseRightClick(object? sender, MouseEventArgs e)
@@ -236,7 +243,9 @@ public partial class MaterialControl : UserControl
 
     private void EndHover()
     {
-        _hoverTimer.Stop();
+        if(!_isHovered)
+            return;
+
         _isHovered = false;
 
         IBN_MoreOptions.Hide();
@@ -323,7 +332,6 @@ public partial class MaterialControl : UserControl
 
     private void ApplyDefaultColors()
     {
-        PNL_Background.FillColor3 = Constants.DefaultColor;
         PNL_Background.BorderColor = Constants.DefaultBorderColor;
     }
 
@@ -347,9 +355,7 @@ public partial class MaterialControl : UserControl
     {
         var displayName = ItemIdService.GetDisplayName(material.DisplayItemId);
 
-        return !string.IsNullOrWhiteSpace(material.ReplacementItemId)
-            ? $"{displayName} (replaced)"
-            : displayName;
+        return displayName ?? material.DisplayItemId;
     }
 
     private static string GetMissingText(ProjectMaterial material)
@@ -403,6 +409,7 @@ public partial class MaterialControl : UserControl
     private void RegisterEvents(Control control)
     {
         control.MouseEnter += HoverStart;
+        control.MouseLeave += HoverLeave;
         control.MouseDown += MouseRightClick;
 
         if(control != this && control is not Guna.UI2.WinForms.Guna2ImageButton)
@@ -659,9 +666,6 @@ public partial class MaterialControl : UserControl
         CancelCurrentBinding();
 
         _bindingVersion++;
-
-        _hoverTimer.Stop();
-        _hoverTimer.Dispose();
 
         PBX_MaterialIcon.Image?.Dispose();
         PBX_MaterialIcon.Image = null;

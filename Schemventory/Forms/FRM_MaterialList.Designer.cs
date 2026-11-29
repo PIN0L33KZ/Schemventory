@@ -179,7 +179,7 @@ partial class FRM_MaterialList
         // PNL_MaterialList
         // 
         PNL_MaterialList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        PNL_MaterialList.BackColor = Color.Transparent;
+        PNL_MaterialList.BackColor = Color.FromArgb(38, 34, 34);
         PNL_MaterialList.Location = new Point(12, 128);
         PNL_MaterialList.Name = "PNL_MaterialList";
         PNL_MaterialList.Size = new Size(967, 415);

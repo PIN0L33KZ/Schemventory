@@ -31,11 +31,13 @@ public sealed class VirtualMaterialPanel : Panel
     private int _renderRowCount = 1;
     private int _refreshVersion;
     private int _openMaterialCount;
+    private int _totalMaterialCount;
     private int _dragSourceIndex = -1;
     private int _dragTargetIndex = -1;
     private Point _dragStartScreenPosition;
     private Point _dragCursorOffset;
     private bool _resizeSuspended;
+    private bool _hoverEnabled = true;
     private bool _toolTipsEnabled = true;
     private bool _previousToolTipsEnabled = true;
     private bool _dragPending;
@@ -77,13 +79,14 @@ public sealed class VirtualMaterialPanel : Panel
         RecalculateLayout();
     }
 
-    public void SetMaterials(IReadOnlyList<ProjectMaterial> materials, bool resetScrollPosition)
+    public void SetMaterials(IReadOnlyList<ProjectMaterial> materials, int totalMaterialCount, bool resetScrollPosition)
     {
         ArgumentNullException.ThrowIfNull(materials);
 
         CancelDrag();
 
         _materials = materials;
+        _totalMaterialCount = totalMaterialCount;
         _openMaterialCount = 0;
 
         foreach(ProjectMaterial material in materials)
@@ -147,6 +150,17 @@ public sealed class VirtualMaterialPanel : Panel
 
         foreach(MaterialControl materialControl in _controlPool)
             materialControl.SetToolTipsEnabled(enabled);
+    }
+
+    public void SetHoverEnabled(bool enabled)
+    {
+        if(_hoverEnabled == enabled)
+            return;
+
+        _hoverEnabled = enabled;
+
+        foreach(MaterialControl materialControl in _controlPool)
+            materialControl.SetHoverEnabled(enabled);
     }
 
     protected override void OnResize(EventArgs eventArgs)
@@ -247,7 +261,13 @@ public sealed class VirtualMaterialPanel : Panel
 
         ScrollOffset = Math.Min(ScrollOffset, MaximumScrollOffset);
 
-        EnsureControlPoolSize(_columnCount * _renderRowCount);
+        var capacity = _columnCount * _renderRowCount;
+        var requiredCount = Math.Min(_materials.Count, capacity);
+
+        if(_materials.Count < _totalMaterialCount)
+            requiredCount = Math.Max(requiredCount, Math.Min(_controlPool.Count, Math.Min(_totalMaterialCount, capacity)));
+
+        EnsureControlPoolSize(requiredCount);
         PositionControlPool();
     }
 
@@ -256,37 +276,50 @@ public sealed class VirtualMaterialPanel : Panel
         if(_itemIconService is null || _itemDataProvider is null || _projectMaterialService is null)
             return;
 
-        while(_controlPool.Count < requiredPoolSize)
+        if(_controlPool.Count == requiredPoolSize)
+            return;
+
+        SuspendLayout();
+
+        try
         {
-            MaterialControl materialControl = new(_itemIconService, _itemDataProvider, _projectMaterialService)
+            while(_controlPool.Count < requiredPoolSize)
             {
-                Visible = false
-            };
+                MaterialControl materialControl = new(_itemIconService, _itemDataProvider, _projectMaterialService)
+                {
+                    Visible = false
+                };
 
-            materialControl.SetToolTipsEnabled(_toolTipsEnabled);
+                materialControl.SetToolTipsEnabled(_toolTipsEnabled);
+                materialControl.SetHoverEnabled(_hoverEnabled);
 
-            materialControl.StateChanged += MaterialControl_StateChanged;
-            materialControl.RemoveRequested += MaterialControl_RemoveRequested;
+                materialControl.StateChanged += MaterialControl_StateChanged;
+                materialControl.RemoveRequested += MaterialControl_RemoveRequested;
 
-            RegisterMouseWheel(materialControl);
-            RegisterDragSources(materialControl);
+                RegisterMouseWheel(materialControl);
+                RegisterDragSources(materialControl);
 
-            _controlPool.Add(materialControl);
-            Controls.Add(materialControl);
+                _controlPool.Add(materialControl);
+                Controls.Add(materialControl);
+            }
+
+            while(_controlPool.Count > requiredPoolSize)
+            {
+                var lastIndex = _controlPool.Count - 1;
+                MaterialControl materialControl = _controlPool[lastIndex];
+
+                materialControl.StateChanged -= MaterialControl_StateChanged;
+                materialControl.RemoveRequested -= MaterialControl_RemoveRequested;
+
+                Controls.Remove(materialControl);
+                _controlPool.RemoveAt(lastIndex);
+
+                materialControl.Dispose();
+            }
         }
-
-        while(_controlPool.Count > requiredPoolSize)
+        finally
         {
-            var lastIndex = _controlPool.Count - 1;
-            MaterialControl materialControl = _controlPool[lastIndex];
-
-            materialControl.StateChanged -= MaterialControl_StateChanged;
-            materialControl.RemoveRequested -= MaterialControl_RemoveRequested;
-
-            Controls.Remove(materialControl);
-            _controlPool.RemoveAt(lastIndex);
-
-            materialControl.Dispose();
+            ResumeLayout(false);
         }
     }
 
@@ -442,10 +475,9 @@ public sealed class VirtualMaterialPanel : Panel
 
     private int GetProjectedIndex(int index)
     {
-        if(!_dragging || _dragTargetIndex < 0)
-            return index;
-
-        return index == _dragTargetIndex
+        return !_dragging || _dragTargetIndex < 0
+            ? index
+            : index == _dragTargetIndex
             ? -1
             : _dragSourceIndex < _dragTargetIndex &&
            index >= _dragSourceIndex &&

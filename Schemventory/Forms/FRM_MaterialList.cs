@@ -20,6 +20,8 @@ public partial class FRM_MaterialList : Form
     private List<ProjectMaterial> _viewMaterials = [];
     private bool _loadingFilterSettings;
     private bool _materialViewReady;
+    private bool _updatingScrollbar;
+    private bool _interactiveResize;
     private string _searchFilter = string.Empty;
     private int? _pendingScrollOffset;
     private long _lastScrollInputTick;
@@ -277,7 +279,7 @@ public partial class FRM_MaterialList : Form
         PNL_MaterialList.Visible = hasVisibleMaterials;
         LBL_FilterWarn.Visible = !hasVisibleMaterials;
 
-        PNL_MaterialList.SetMaterials(_viewMaterials, resetScrollPosition);
+        PNL_MaterialList.SetMaterials(_viewMaterials, _materials.Count, resetScrollPosition);
         UpdateScrollBar();
 
         Log.Debug("{LogContext} Material view applied. ProjectId={ProjectId}, VisibleCount={VisibleCount}, ResetScroll={ResetScroll}", LogContext, _project.Id, _viewMaterials.Count, resetScrollPosition);
@@ -326,18 +328,27 @@ public partial class FRM_MaterialList : Form
         var contentHeight = PNL_MaterialList.ContentHeight;
         var viewportHeight = Math.Max(1, PNL_MaterialList.ViewportHeight);
 
-        VSB_Main.Minimum = 0;
-        VSB_Main.Maximum = Math.Max(0, contentHeight - 1);
-        VSB_Main.LargeChange = viewportHeight;
-        VSB_Main.SmallChange = PNL_MaterialList.ScrollStep;
+        _updatingScrollbar = true;
 
-        var maximumValue = PNL_MaterialList.MaximumScrollOffset;
-        var scrollValue = Math.Clamp(PNL_MaterialList.ScrollOffset, 0, maximumValue);
+        try
+        {
+            VSB_Main.Minimum = 0;
+            VSB_Main.Maximum = Math.Max(0, contentHeight - 1);
+            VSB_Main.LargeChange = viewportHeight;
+            VSB_Main.SmallChange = PNL_MaterialList.ScrollStep;
 
-        if(VSB_Main.Value != scrollValue)
-            VSB_Main.Value = scrollValue;
+            var maximumValue = PNL_MaterialList.MaximumScrollOffset;
+            var scrollValue = Math.Clamp(PNL_MaterialList.ScrollOffset, 0, maximumValue);
 
-        VSB_Main.Visible = PNL_MaterialList.Visible && maximumValue > 0;
+            if(VSB_Main.Value != scrollValue)
+                VSB_Main.Value = scrollValue;
+
+            VSB_Main.Visible = PNL_MaterialList.Visible && maximumValue > 0;
+        }
+        finally
+        {
+            _updatingScrollbar = false;
+        }
     }
 
     private void QueueScrollUpdate(int scrollOffset)
@@ -357,9 +368,17 @@ public partial class FRM_MaterialList : Form
             return;
 
         _pendingScrollOffset = targetOffset;
+        _updatingScrollbar = true;
 
-        if(VSB_Main.Value != targetOffset)
-            VSB_Main.Value = targetOffset;
+        try
+        {
+            if(VSB_Main.Value != targetOffset)
+                VSB_Main.Value = targetOffset;
+        }
+        finally
+        {
+            _updatingScrollbar = false;
+        }
     }
 
     private void CancelPendingScrollUpdate()
@@ -386,7 +405,8 @@ public partial class FRM_MaterialList : Form
 
     private void VSB_Main_Scroll(object? sender, ScrollEventArgs e)
     {
-        QueueScrollUpdate(e.NewValue);
+        if(!_updatingScrollbar)
+            QueueScrollUpdate(e.NewValue);
     }
 
     private void PNL_MaterialList_MouseWheelScrollRequested(int pixelDelta)
@@ -407,8 +427,17 @@ public partial class FRM_MaterialList : Form
     {
         var scrollValue = Math.Clamp(PNL_MaterialList.ScrollOffset, 0, PNL_MaterialList.MaximumScrollOffset);
 
-        if(VSB_Main.Value != scrollValue)
-            VSB_Main.Value = scrollValue;
+        _updatingScrollbar = true;
+
+        try
+        {
+            if(VSB_Main.Value != scrollValue)
+                VSB_Main.Value = scrollValue;
+        }
+        finally
+        {
+            _updatingScrollbar = false;
+        }
     }
 
     private void TBX_SearchFilter_TextChanged(object? sender, EventArgs e)
@@ -480,8 +509,9 @@ public partial class FRM_MaterialList : Form
     {
         const int WmSizing = 0x0214;
 
-        if(message.Msg == WmSizing && _materialViewReady && PNL_MaterialList is not null)
+        if(message.Msg == WmSizing && _materialViewReady && !_interactiveResize && PNL_MaterialList is not null)
         {
+            _interactiveResize = true;
             CancelPendingScrollUpdate();
             PNL_MaterialList.SuspendVirtualLayout();
         }
@@ -491,14 +521,33 @@ public partial class FRM_MaterialList : Form
 
     private void FRM_MaterialList_ResizeBegin(object sender, EventArgs e)
     {
-        CancelPendingScrollUpdate();
+        if(!_materialViewReady)
+            return;
+
+        if(TMR_ScrollUpdate.Enabled || _pendingScrollOffset is not null)
+            CancelPendingScrollUpdate();
+
+        PNL_MaterialList.SetHoverEnabled(false);
     }
 
     private void FRM_MaterialList_ResizeEnd(object sender, EventArgs e)
     {
-        CancelPendingScrollUpdate();
-        PNL_MaterialList.ResumeVirtualLayout();
-        UpdateScrollBar();
+        if(!_materialViewReady)
+            return;
+
+        try
+        {
+            if(_interactiveResize)
+            {
+                _interactiveResize = false;
+                CancelPendingScrollUpdate();
+                PNL_MaterialList.ResumeVirtualLayout();
+            }
+        }
+        finally
+        {
+            PNL_MaterialList.SetHoverEnabled(true);
+        }
     }
 
     private void BTN_AddMaterial_Click(object? sender, EventArgs e)

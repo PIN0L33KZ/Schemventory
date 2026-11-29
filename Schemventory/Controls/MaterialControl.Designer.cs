@@ -32,7 +32,7 @@ partial class MaterialControl
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-        PNL_Background = new Guna.UI2.WinForms.Guna2CustomGradientPanel();
+        PNL_Background = new Guna.UI2.WinForms.Guna2Panel();
         IBN_MoreOptions = new Guna.UI2.WinForms.Guna2ImageButton();
         PBX_StateIcon = new PictureBox();
         LBL_TotalFormatted = new Label();
@@ -73,9 +73,6 @@ partial class MaterialControl
         PNL_Background.CustomBorderColor = Color.FromArgb(103, 99, 99);
         PNL_Background.CustomizableEdges = customizableEdges5;
         PNL_Background.FillColor = Color.FromArgb(58, 55, 55);
-        PNL_Background.FillColor2 = Color.FromArgb(58, 55, 55);
-        PNL_Background.FillColor3 = Color.FromArgb(58, 55, 55);
-        PNL_Background.FillColor4 = Color.FromArgb(58, 55, 55);
         PNL_Background.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
         PNL_Background.ForeColor = Color.FromArgb(235, 234, 234);
         PNL_Background.Location = new Point(3, 3);
@@ -264,6 +261,7 @@ partial class MaterialControl
         BackColor = Color.Transparent;
         Controls.Add(PNL_Background);
         Cursor = Cursors.Hand;
+        DoubleBuffered = true;
         Name = "MaterialControl";
         Size = new Size(312, 97);
         Load += MaterialControl_Load;
@@ -277,7 +275,7 @@ partial class MaterialControl
 
     #endregion
 
-    private Guna.UI2.WinForms.Guna2CustomGradientPanel PNL_Background;
+    private Guna.UI2.WinForms.Guna2Panel PNL_Background;
     private PictureBox PBX_MaterialIcon;
     private Label LBL_MaterialName;
     private Label LBL_MaxStackSize;
