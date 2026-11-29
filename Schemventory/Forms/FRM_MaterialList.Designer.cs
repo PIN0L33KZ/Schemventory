@@ -153,7 +153,7 @@ partial class FRM_MaterialList
         IBN_About.CheckedState.ImageSize = new Size(64, 64);
         IBN_About.Cursor = Cursors.Hand;
         IBN_About.HoverState.ImageSize = new Size(25, 25);
-        IBN_About.Image = Properties.Resources.About;
+        IBN_About.Image = Properties.Resources.about_25px;
         IBN_About.ImageOffset = new Point(0, 0);
         IBN_About.ImageRotate = 0F;
         IBN_About.ImageSize = new Size(25, 25);
@@ -184,7 +184,7 @@ partial class FRM_MaterialList
         BTN_AddMaterial.CheckedState.ImageSize = new Size(64, 64);
         BTN_AddMaterial.Cursor = Cursors.Hand;
         BTN_AddMaterial.HoverState.ImageSize = new Size(30, 30);
-        BTN_AddMaterial.Image = Properties.Resources.AddMaterial;
+        BTN_AddMaterial.Image = Properties.Resources.add_material_25px;
         BTN_AddMaterial.ImageOffset = new Point(0, 0);
         BTN_AddMaterial.ImageRotate = 0F;
         BTN_AddMaterial.ImageSize = new Size(30, 30);

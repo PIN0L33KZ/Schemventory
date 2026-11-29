@@ -76,7 +76,7 @@ partial class ProjectControl
         IBN_DeleteProject.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         IBN_DeleteProject.CheckedState.ImageSize = new Size(25, 25);
         IBN_DeleteProject.HoverState.ImageSize = new Size(25, 25);
-        IBN_DeleteProject.Image = Properties.Resources.DelteProject;
+        IBN_DeleteProject.Image = Properties.Resources.delete_30px;
         IBN_DeleteProject.ImageOffset = new Point(0, 0);
         IBN_DeleteProject.ImageRotate = 0F;
         IBN_DeleteProject.ImageSize = new Size(25, 25);
@@ -96,7 +96,7 @@ partial class ProjectControl
         IBN_EditProject.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         IBN_EditProject.CheckedState.ImageSize = new Size(25, 25);
         IBN_EditProject.HoverState.ImageSize = new Size(25, 25);
-        IBN_EditProject.Image = Properties.Resources.EditProject;
+        IBN_EditProject.Image = Properties.Resources.edit_30px;
         IBN_EditProject.ImageOffset = new Point(0, 0);
         IBN_EditProject.ImageRotate = 0F;
         IBN_EditProject.ImageSize = new Size(25, 25);
@@ -113,7 +113,7 @@ partial class ProjectControl
         // 
         // PBX_ProjectIcon
         // 
-        PBX_ProjectIcon.Image = Properties.Resources.ProjectIconL;
+        PBX_ProjectIcon.Image = Properties.Resources.blueprint_50px;
         PBX_ProjectIcon.Location = new Point(8, 6);
         PBX_ProjectIcon.Name = "PBX_ProjectIcon";
         PBX_ProjectIcon.Size = new Size(50, 44);

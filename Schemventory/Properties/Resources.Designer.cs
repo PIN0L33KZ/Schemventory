@@ -63,9 +63,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap About {
+        internal static System.Drawing.Bitmap about_25px {
             get {
-                object obj = ResourceManager.GetObject("About", resourceCulture);
+                object obj = ResourceManager.GetObject("about_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -73,9 +73,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap AddMaterial {
+        internal static System.Drawing.Bitmap add_material_25px {
             get {
-                object obj = ResourceManager.GetObject("AddMaterial", resourceCulture);
+                object obj = ResourceManager.GetObject("add_material_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -83,9 +83,29 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap AppLogo {
+        internal static System.Drawing.Bitmap app_icon_512px {
             get {
-                object obj = ResourceManager.GetObject("AppLogo", resourceCulture);
+                object obj = ResourceManager.GetObject("app_icon_512px", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] app_icon_64px {
+            get {
+                object obj = ResourceManager.GetObject("app_icon_64px", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap blueprint_50px {
+            get {
+                object obj = ResourceManager.GetObject("blueprint_50px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -93,9 +113,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Checked {
+        internal static System.Drawing.Bitmap checked_35px {
             get {
-                object obj = ResourceManager.GetObject("Checked", resourceCulture);
+                object obj = ResourceManager.GetObject("checked_35px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -103,9 +123,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap DelteProject {
+        internal static System.Drawing.Bitmap create_project_50px {
             get {
-                object obj = ResourceManager.GetObject("DelteProject", resourceCulture);
+                object obj = ResourceManager.GetObject("create_project_50px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -113,9 +133,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap EditProject {
+        internal static System.Drawing.Bitmap delete_30px {
             get {
-                object obj = ResourceManager.GetObject("EditProject", resourceCulture);
+                object obj = ResourceManager.GetObject("delete_30px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -123,9 +143,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Filepath {
+        internal static System.Drawing.Bitmap edit_30px {
             get {
-                object obj = ResourceManager.GetObject("Filepath", resourceCulture);
+                object obj = ResourceManager.GetObject("edit_30px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -133,9 +153,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Ignored {
+        internal static System.Drawing.Bitmap folder_25px {
             get {
-                object obj = ResourceManager.GetObject("Ignored", resourceCulture);
+                object obj = ResourceManager.GetObject("folder_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -143,9 +163,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Input {
+        internal static System.Drawing.Bitmap greenprint_50px {
             get {
-                object obj = ResourceManager.GetObject("Input", resourceCulture);
+                object obj = ResourceManager.GetObject("greenprint_50px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -153,9 +173,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap MenuIcon {
+        internal static System.Drawing.Bitmap ignored_35px {
             get {
-                object obj = ResourceManager.GetObject("MenuIcon", resourceCulture);
+                object obj = ResourceManager.GetObject("ignored_35px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -163,9 +183,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap MissingIcon {
+        internal static System.Drawing.Bitmap keyboard_25px {
             get {
-                object obj = ResourceManager.GetObject("MissingIcon", resourceCulture);
+                object obj = ResourceManager.GetObject("keyboard_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -173,9 +193,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap ProjectIconC {
+        internal static System.Drawing.Bitmap menu_25px {
             get {
-                object obj = ResourceManager.GetObject("ProjectIconC", resourceCulture);
+                object obj = ResourceManager.GetObject("menu_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -183,9 +203,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap ProjectIconL {
+        internal static System.Drawing.Bitmap missing_image_64px {
             get {
-                object obj = ResourceManager.GetObject("ProjectIconL", resourceCulture);
+                object obj = ResourceManager.GetObject("missing_image_64px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -193,9 +213,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap ProjectIconS {
+        internal static System.Drawing.Bitmap replaced_35px {
             get {
-                object obj = ResourceManager.GetObject("ProjectIconS", resourceCulture);
+                object obj = ResourceManager.GetObject("replaced_35px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -203,19 +223,9 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Search {
+        internal static System.Drawing.Bitmap search_25px {
             get {
-                object obj = ResourceManager.GetObject("Search", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap Switched {
-            get {
-                object obj = ResourceManager.GetObject("Switched", resourceCulture);
+                object obj = ResourceManager.GetObject("search_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

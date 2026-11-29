@@ -89,7 +89,7 @@ partial class MaterialControl
         IBN_MoreOptions.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         IBN_MoreOptions.CheckedState.ImageSize = new Size(25, 25);
         IBN_MoreOptions.HoverState.ImageSize = new Size(25, 25);
-        IBN_MoreOptions.Image = Properties.Resources.MenuIcon;
+        IBN_MoreOptions.Image = Properties.Resources.menu_25px;
         IBN_MoreOptions.ImageOffset = new Point(0, 0);
         IBN_MoreOptions.ImageRotate = 0F;
         IBN_MoreOptions.ImageSize = new Size(25, 25);
@@ -106,7 +106,7 @@ partial class MaterialControl
         // 
         // PBX_StateIcon
         // 
-        PBX_StateIcon.Image = Properties.Resources.Checked;
+        PBX_StateIcon.Image = Properties.Resources.checked_35px;
         PBX_StateIcon.Location = new Point(9, 7);
         PBX_StateIcon.Name = "PBX_StateIcon";
         PBX_StateIcon.Size = new Size(35, 35);

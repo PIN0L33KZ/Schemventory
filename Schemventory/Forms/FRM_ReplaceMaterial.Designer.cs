@@ -105,7 +105,7 @@ partial class FRM_ReplaceMaterial
         TBX_Search.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
         TBX_Search.ForeColor = Color.FromArgb(235, 234, 234);
         TBX_Search.HoverState.BorderColor = Color.FromArgb(194, 165, 142);
-        TBX_Search.IconLeft = Properties.Resources.Search;
+        TBX_Search.IconLeft = Properties.Resources.search_25px;
         TBX_Search.IconLeftSize = new Size(25, 25);
         TBX_Search.Location = new Point(12, 115);
         TBX_Search.Margin = new Padding(3, 4, 3, 4);

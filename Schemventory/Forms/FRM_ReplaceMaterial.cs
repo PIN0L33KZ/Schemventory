@@ -254,7 +254,7 @@ public partial class FRM_ReplaceMaterial : Form
                 return;
 
             PBX_Icon.Image?.Dispose();
-            PBX_Icon.Image = new Bitmap(Properties.Resources.MissingIcon);
+            PBX_Icon.Image = new Bitmap(Properties.Resources.missing_image_64px);
             PBX_Icon.SizeMode = PictureBoxSizeMode.Zoom;
         }
         finally

@@ -92,7 +92,7 @@ public partial class ProjectControl : UserControl
 
         if(string.IsNullOrWhiteSpace(_project.SchematicPath))
         {
-            PBX_ProjectIcon.Image = Properties.Resources.ProjectIconC;
+            PBX_ProjectIcon.Image = Properties.Resources.create_project_50px;
             return;
         }
 
@@ -100,8 +100,8 @@ public partial class ProjectControl : UserControl
 
         PBX_ProjectIcon.Image = extension.ToLowerInvariant() switch
         {
-            ".litematic" => Properties.Resources.ProjectIconL,
-            ".schem" => Properties.Resources.ProjectIconS,
+            ".litematic" => Properties.Resources.blueprint_50px,
+            ".schem" => Properties.Resources.greenprint_50px,
             _ => null
         };
     }

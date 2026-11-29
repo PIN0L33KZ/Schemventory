@@ -53,7 +53,7 @@ public sealed class ItemIconService
             return cachedImage;
 
         if(IsMissingCacheValid(missingCacheFilePath))
-            return new Bitmap(Properties.Resources.MissingIcon);
+            return new Bitmap(Properties.Resources.missing_image_64px);
 
         SemaphoreSlim itemLock = _itemLocks.GetOrAdd(cacheKey, _ => new SemaphoreSlim(1, 1));
 
@@ -72,7 +72,7 @@ public sealed class ItemIconService
                 return cachedImage;
 
             if(IsMissingCacheValid(missingCacheFilePath))
-                return new Bitmap(Properties.Resources.MissingIcon);
+                return new Bitmap(Properties.Resources.missing_image_64px);
 
             Log.Debug("{LogContext} Downloading item icon. ItemId={ItemId}, Size={Size}", LogContext, normalizedItemId, size);
 
@@ -83,7 +83,7 @@ public sealed class ItemIconService
                 await TryWriteMissingCacheMarkerAsync(missingCacheFilePath, normalizedItemId, size, cancellationToken);
 
                 Log.Debug("{LogContext} No remote icon available. ItemId={ItemId}, Size={Size}", LogContext, normalizedItemId, size);
-                return new Bitmap(Properties.Resources.MissingIcon);
+                return new Bitmap(Properties.Resources.missing_image_64px);
             }
 
             TryDeleteFile(missingCacheFilePath);

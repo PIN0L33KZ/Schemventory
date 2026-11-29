@@ -295,7 +295,7 @@ public partial class MaterialControl : UserControl
             case ProjectMaterialState.Replaced:
                 LBL_TotalFormatted.ForeColor = Constants.ReplacedColor;
                 LBL_TotalFormatted.Text = GetMissingText(material);
-                PBX_StateIcon.Image = Properties.Resources.Switched;
+                PBX_StateIcon.Image = Properties.Resources.replaced_35px;
                 PBX_StateIcon.Show();
                 RegisterToolTips(this, "This material has been replaced");
                 break;
@@ -303,7 +303,7 @@ public partial class MaterialControl : UserControl
             case ProjectMaterialState.Collected:
                 LBL_TotalFormatted.ForeColor = Constants.CollectedColor;
                 LBL_TotalFormatted.Text = "All collected!";
-                PBX_StateIcon.Image = Properties.Resources.Checked;
+                PBX_StateIcon.Image = Properties.Resources.checked_35px;
                 PBX_StateIcon.Show();
                 RegisterToolTips(this, "Double click to mark this material as missing");
                 break;
@@ -311,7 +311,7 @@ public partial class MaterialControl : UserControl
             case ProjectMaterialState.Ignored:
                 LBL_TotalFormatted.ForeColor = Constants.IgnoredColor;
                 LBL_TotalFormatted.Text = "Material Ignored";
-                PBX_StateIcon.Image = Properties.Resources.Ignored;
+                PBX_StateIcon.Image = Properties.Resources.ignored_35px;
                 PBX_StateIcon.Show();
                 RegisterToolTips(this, "This material is ignored");
                 break;

@@ -445,17 +445,13 @@ public sealed class VirtualMaterialPanel : Panel
         if(!_dragging || _dragTargetIndex < 0)
             return index;
 
-        if(index == _dragTargetIndex)
-            return -1;
-
-        if(_dragSourceIndex < _dragTargetIndex &&
+        return index == _dragTargetIndex
+            ? -1
+            : _dragSourceIndex < _dragTargetIndex &&
            index >= _dragSourceIndex &&
-           index < _dragTargetIndex)
-        {
-            return index + 1;
-        }
-
-        return _dragSourceIndex > _dragTargetIndex &&
+           index < _dragTargetIndex
+            ? index + 1
+            : _dragSourceIndex > _dragTargetIndex &&
            index > _dragTargetIndex &&
            index <= _dragSourceIndex
             ? index - 1

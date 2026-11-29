@@ -119,7 +119,6 @@ partial class FRM_AdjustCollectedAmount
         BTN_Save.BorderRadius = 5;
         BTN_Save.Cursor = Cursors.Hand;
         BTN_Save.CustomizableEdges = customizableEdges5;
-        BTN_Save.DialogResult = DialogResult.None;
         BTN_Save.DisabledState.BorderColor = Color.FromArgb(80, 76, 76);
         BTN_Save.DisabledState.CustomBorderColor = Color.FromArgb(80, 76, 76);
         BTN_Save.DisabledState.FillColor = Color.FromArgb(80, 76, 76);

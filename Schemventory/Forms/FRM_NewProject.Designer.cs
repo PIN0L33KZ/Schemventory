@@ -82,7 +82,7 @@ partial class FRM_NewProject
         TBX_ProjectName.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
         TBX_ProjectName.ForeColor = Color.FromArgb(235, 234, 234);
         TBX_ProjectName.HoverState.BorderColor = Color.FromArgb(194, 165, 142);
-        TBX_ProjectName.IconLeft = Properties.Resources.Input;
+        TBX_ProjectName.IconLeft = Properties.Resources.keyboard_25px;
         TBX_ProjectName.IconLeftSize = new Size(25, 25);
         TBX_ProjectName.Location = new Point(12, 52);
         TBX_ProjectName.Margin = new Padding(3, 4, 3, 4);
@@ -113,7 +113,7 @@ partial class FRM_NewProject
         TBX_SchematicFilePath.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
         TBX_SchematicFilePath.ForeColor = Color.FromArgb(235, 234, 234);
         TBX_SchematicFilePath.HoverState.BorderColor = Color.FromArgb(194, 165, 142);
-        TBX_SchematicFilePath.IconLeft = Properties.Resources.Filepath;
+        TBX_SchematicFilePath.IconLeft = Properties.Resources.keyboard_25px;
         TBX_SchematicFilePath.IconLeftSize = new Size(25, 25);
         TBX_SchematicFilePath.Location = new Point(12, 285);
         TBX_SchematicFilePath.Margin = new Padding(3, 5, 3, 5);

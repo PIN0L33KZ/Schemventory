@@ -100,11 +100,11 @@ partial class FRM_RecentProjects
         // PBX_AppLogo
         // 
         PBX_AppLogo.Anchor = AnchorStyles.Top;
-        PBX_AppLogo.Image = Properties.Resources.AppLogo;
+        PBX_AppLogo.Image = Properties.Resources.app_icon_512px;
         PBX_AppLogo.Location = new Point(153, 13);
         PBX_AppLogo.Name = "PBX_AppLogo";
         PBX_AppLogo.Size = new Size(100, 100);
-        PBX_AppLogo.SizeMode = PictureBoxSizeMode.AutoSize;
+        PBX_AppLogo.SizeMode = PictureBoxSizeMode.StretchImage;
         PBX_AppLogo.TabIndex = 3;
         PBX_AppLogo.TabStop = false;
         // 
@@ -195,6 +195,7 @@ partial class FRM_RecentProjects
         MaximizeBox = false;
         Name = "FRM_RecentProjects";
         StartPosition = FormStartPosition.CenterScreen;
+        Text = "FRM_RecentProjects";
         Load += FRM_RecentProjects_Load;
         ((System.ComponentModel.ISupportInitialize)PBX_AppLogo).EndInit();
         ResumeLayout(false);

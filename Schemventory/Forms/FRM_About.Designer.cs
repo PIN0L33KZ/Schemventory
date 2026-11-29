@@ -101,11 +101,11 @@ partial class FRM_About
         // PBX_AppLogo
         // 
         PBX_AppLogo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        PBX_AppLogo.Image = Properties.Resources.AppLogo;
+        PBX_AppLogo.Image = Properties.Resources.app_icon_512px;
         PBX_AppLogo.Location = new Point(481, 12);
         PBX_AppLogo.Name = "PBX_AppLogo";
         PBX_AppLogo.Size = new Size(100, 100);
-        PBX_AppLogo.SizeMode = PictureBoxSizeMode.AutoSize;
+        PBX_AppLogo.SizeMode = PictureBoxSizeMode.StretchImage;
         PBX_AppLogo.TabIndex = 4;
         PBX_AppLogo.TabStop = false;
         // 
@@ -134,7 +134,6 @@ partial class FRM_About
         KeyDown += FRM_About_KeyDown;
         ((System.ComponentModel.ISupportInitialize)PBX_AppLogo).EndInit();
         ResumeLayout(false);
-        PerformLayout();
     }
 
     #endregion
