@@ -853,8 +853,9 @@ public sealed class VirtualMaterialPanel : Panel
             DrawToBitmap(snapshot, new Rectangle(Point.Empty, ClientSize));
             _resizeSnapshot = snapshot;
         }
-        catch
+        catch(Exception exception)
         {
+            Log.Error(exception, "{LogContext} Failed to create resize snapshot. Width={Width}, Height={Height}", LogContext, ClientSize.Width, ClientSize.Height);
             snapshot.Dispose();
             throw;
         }
@@ -866,7 +867,9 @@ public sealed class VirtualMaterialPanel : Panel
             return;
 
         CancelDrag();
-        CreateResizeSnapshot();
+
+        if(_materials.Count > 0)
+            CreateResizeSnapshot();
 
         _resizeSuspended = true;
         _refreshVersion++;

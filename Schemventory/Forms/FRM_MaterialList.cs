@@ -476,10 +476,22 @@ public partial class FRM_MaterialList : Form
         _ = aboutForm.ShowDialog(this);
     }
 
+    protected override void WndProc(ref Message message)
+    {
+        const int WmSizing = 0x0214;
+
+        if(message.Msg == WmSizing && _materialViewReady && PNL_MaterialList is not null)
+        {
+            CancelPendingScrollUpdate();
+            PNL_MaterialList.SuspendVirtualLayout();
+        }
+
+        base.WndProc(ref message);
+    }
+
     private void FRM_MaterialList_ResizeBegin(object sender, EventArgs e)
     {
         CancelPendingScrollUpdate();
-        PNL_MaterialList.SuspendVirtualLayout();
     }
 
     private void FRM_MaterialList_ResizeEnd(object sender, EventArgs e)
