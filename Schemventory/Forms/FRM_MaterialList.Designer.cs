@@ -36,6 +36,8 @@ partial class FRM_MaterialList
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges7 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FRM_MaterialList));
         PNL_ProjectInfo = new Guna.UI2.WinForms.Guna2Panel();
         TLP_LayoutTop = new TableLayoutPanel();
@@ -50,6 +52,8 @@ partial class FRM_MaterialList
         IBN_About = new Guna.UI2.WinForms.Guna2ImageButton();
         TTP_Main = new ToolTip(components);
         BTN_AddMaterial = new Guna.UI2.WinForms.Guna2ImageButton();
+        BTN_Undo = new Guna.UI2.WinForms.Guna2ImageButton();
+        BTN_Redo = new Guna.UI2.WinForms.Guna2ImageButton();
         LBL_FilterWarn = new Label();
         FPN_Ignored = new Schemventory.Controls.FilterPanel();
         FPN_Collected = new Schemventory.Controls.FilterPanel();
@@ -233,7 +237,7 @@ partial class FRM_MaterialList
         IBN_About.ImageSize = new Size(25, 25);
         IBN_About.Location = new Point(969, 549);
         IBN_About.Name = "IBN_About";
-        IBN_About.PressedState.ImageSize = new Size(25, 25);
+        IBN_About.PressedState.ImageSize = new Size(30, 30);
         IBN_About.ShadowDecoration.CustomizableEdges = customizableEdges5;
         IBN_About.Size = new Size(30, 30);
         IBN_About.TabIndex = 5;
@@ -271,6 +275,50 @@ partial class FRM_MaterialList
         TTP_Main.SetToolTip(BTN_AddMaterial, "Add custom materials");
         BTN_AddMaterial.UseTransparentBackground = true;
         BTN_AddMaterial.Click += BTN_AddMaterial_Click;
+        // 
+        // BTN_Undo
+        // 
+        BTN_Undo.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        BTN_Undo.BackColor = Color.Transparent;
+        BTN_Undo.CheckedState.ImageSize = new Size(64, 64);
+        BTN_Undo.Cursor = Cursors.Hand;
+        BTN_Undo.Enabled = false;
+        BTN_Undo.HoverState.ImageSize = new Size(25, 25);
+        BTN_Undo.Image = Properties.Resources.undo_stage1_25px;
+        BTN_Undo.ImageOffset = new Point(0, 0);
+        BTN_Undo.ImageRotate = 0F;
+        BTN_Undo.ImageSize = new Size(25, 25);
+        BTN_Undo.Location = new Point(34, 549);
+        BTN_Undo.Name = "BTN_Undo";
+        BTN_Undo.PressedState.ImageSize = new Size(30, 30);
+        BTN_Undo.ShadowDecoration.CustomizableEdges = customizableEdges7;
+        BTN_Undo.Size = new Size(25, 25);
+        BTN_Undo.TabIndex = 7;
+        TTP_Main.SetToolTip(BTN_Undo, "Undo (Ctrl + Z)");
+        BTN_Undo.UseTransparentBackground = true;
+        BTN_Undo.Click += BTN_Undo_Click;
+        // 
+        // BTN_Redo
+        // 
+        BTN_Redo.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        BTN_Redo.BackColor = Color.Transparent;
+        BTN_Redo.CheckedState.ImageSize = new Size(64, 64);
+        BTN_Redo.Cursor = Cursors.Hand;
+        BTN_Redo.Enabled = false;
+        BTN_Redo.HoverState.ImageSize = new Size(25, 25);
+        BTN_Redo.Image = Properties.Resources.redo_stage1_25px;
+        BTN_Redo.ImageOffset = new Point(0, 0);
+        BTN_Redo.ImageRotate = 0F;
+        BTN_Redo.ImageSize = new Size(25, 25);
+        BTN_Redo.Location = new Point(65, 549);
+        BTN_Redo.Name = "BTN_Redo";
+        BTN_Redo.PressedState.ImageSize = new Size(30, 30);
+        BTN_Redo.ShadowDecoration.CustomizableEdges = customizableEdges8;
+        BTN_Redo.Size = new Size(25, 25);
+        BTN_Redo.TabIndex = 8;
+        TTP_Main.SetToolTip(BTN_Redo, "Redo (Ctrl + Y)");
+        BTN_Redo.UseTransparentBackground = true;
+        BTN_Redo.Click += BTN_Redo_Click;
         // 
         // LBL_FilterWarn
         // 
@@ -343,6 +391,8 @@ partial class FRM_MaterialList
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(38, 34, 34);
         ClientSize = new Size(999, 581);
+        Controls.Add(BTN_Redo);
+        Controls.Add(BTN_Undo);
         Controls.Add(BTN_AddMaterial);
         Controls.Add(FPN_Ignored);
         Controls.Add(VSB_Main);
@@ -391,6 +441,8 @@ partial class FRM_MaterialList
     private Controls.FilterPanel FPN_Ignored;
     private Controls.FilterPanel FPN_Collected;
     private Guna.UI2.WinForms.Guna2ImageButton BTN_AddMaterial;
+    private Guna.UI2.WinForms.Guna2ImageButton BTN_Undo;
+    private Guna.UI2.WinForms.Guna2ImageButton BTN_Redo;
     private TableLayoutPanel TLP_LayoutTop;
     private Guna.UI2.WinForms.Guna2TextBox TBX_SearchFilter;
 }

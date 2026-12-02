@@ -8,10 +8,16 @@ public class ProjectMaterialService
 {
     private const string LogContext = "(ProjectMaterialService)";
     private readonly DatabaseService _databaseService;
+    private readonly MaterialHistoryService? _materialHistoryService;
 
     public ProjectMaterialService(DatabaseService databaseService)
     {
         _databaseService = databaseService;
+    }
+
+    internal ProjectMaterialService(DatabaseService databaseService, MaterialHistoryService materialHistoryService) : this(databaseService)
+    {
+        _materialHistoryService = materialHistoryService;
     }
 
     public IReadOnlyCollection<ProjectMaterial> GetByProjectId(Guid projectId)
@@ -56,8 +62,11 @@ public class ProjectMaterialService
             throw new ArgumentOutOfRangeException(nameof(requiredAmount));
 
         using SqliteConnection connection = _databaseService.CreateConnection();
+        using SqliteTransaction? transaction = _materialHistoryService?.ProjectId == projectId ? connection.BeginTransaction() : null;
+        MaterialHistoryService.MaterialSnapshot[]? before = transaction is null ? null : ReadHistorySnapshot(projectId, connection, transaction);
         using SqliteCommand command = connection.CreateCommand();
 
+        command.Transaction = transaction;
         command.CommandText = @"
             INSERT INTO ProjectMaterials
             (
@@ -85,6 +94,9 @@ public class ProjectMaterialService
 
         _ = command.ExecuteNonQuery();
 
+        if(transaction is not null)
+            CommitMaterialChange(projectId, connection, transaction, before);
+
         Log.Debug("{LogContext} Material added manually. ProjectId={ProjectId}, ItemId={ItemId}, RequiredAmount={RequiredAmount}", LogContext, projectId, itemId, requiredAmount);
     }
 
@@ -107,6 +119,7 @@ public class ProjectMaterialService
 
         using SqliteConnection connection = _databaseService.CreateConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
+        MaterialHistoryService.MaterialSnapshot[]? before = _materialHistoryService?.ProjectId == projectId ? ReadHistorySnapshot(projectId, connection, transaction) : null;
         using SqliteCommand command = connection.CreateCommand();
 
         command.Transaction = transaction;
@@ -158,7 +171,7 @@ public class ProjectMaterialService
                 throw new OverflowException($"The required amount for '{material.Id}' exceeds the supported range.");
         }
 
-        transaction.Commit();
+        CommitMaterialChange(projectId, connection, transaction, before);
 
         Log.Information("{LogContext} Imported materials added. ProjectId={ProjectId}, MaterialCount={MaterialCount}, RequiredAmount={RequiredAmount}", LogContext, projectId, materials.Count, importedAmount);
     }
@@ -169,6 +182,7 @@ public class ProjectMaterialService
 
         using SqliteConnection connection = _databaseService.CreateConnection();
         using SqliteTransaction transaction = connection.BeginTransaction();
+        MaterialHistoryService.MaterialSnapshot[]? before = _materialHistoryService?.ProjectId == projectId ? ReadHistorySnapshot(projectId, connection, transaction) : null;
         using SqliteCommand command = connection.CreateCommand();
 
         command.Transaction = transaction;
@@ -194,7 +208,7 @@ public class ProjectMaterialService
             EnsureMaterialUpdated(command.ExecuteNonQuery(), projectId, itemIds[index]);
         }
 
-        transaction.Commit();
+        CommitMaterialChange(projectId, connection, transaction, before);
 
         Log.Debug("{LogContext} Open material order saved. ProjectId={ProjectId}, Count={Count}", LogContext, projectId, itemIds.Count);
     }
@@ -278,8 +292,11 @@ public class ProjectMaterialService
         ArgumentException.ThrowIfNullOrWhiteSpace(itemId);
 
         using SqliteConnection connection = _databaseService.CreateConnection();
+        using SqliteTransaction? transaction = _materialHistoryService?.ProjectId == projectId ? connection.BeginTransaction() : null;
+        MaterialHistoryService.MaterialSnapshot[]? before = transaction is null ? null : ReadHistorySnapshot(projectId, connection, transaction);
         using SqliteCommand command = connection.CreateCommand();
 
+        command.Transaction = transaction;
         command.CommandText = @"
         DELETE FROM ProjectMaterials
         WHERE ProjectId = $projectId COLLATE NOCASE
@@ -290,6 +307,9 @@ public class ProjectMaterialService
 
         EnsureMaterialUpdated(command.ExecuteNonQuery(), projectId, itemId);
 
+        if(transaction is not null)
+            CommitMaterialChange(projectId, connection, transaction, before);
+
         Log.Debug("{LogContext} Material removed. ProjectId={ProjectId}, ItemId={ItemId}", LogContext, projectId, itemId);
     }
 
@@ -299,8 +319,11 @@ public class ProjectMaterialService
             throw new ArgumentOutOfRangeException(nameof(collectedAmount));
 
         using SqliteConnection connection = _databaseService.CreateConnection();
+        using SqliteTransaction? transaction = _materialHistoryService?.ProjectId == projectId ? connection.BeginTransaction() : null;
+        MaterialHistoryService.MaterialSnapshot[]? before = transaction is null ? null : ReadHistorySnapshot(projectId, connection, transaction);
         using SqliteCommand command = connection.CreateCommand();
 
+        command.Transaction = transaction;
         command.CommandText = @"
             UPDATE ProjectMaterials
             SET CollectedAmount = MIN($collectedAmount, RequiredAmount),
@@ -320,6 +343,9 @@ public class ProjectMaterialService
         _ = command.Parameters.AddWithValue("$missingState", (int)ProjectMaterialState.Missing);
 
         EnsureMaterialUpdated(command.ExecuteNonQuery(), projectId, itemId);
+
+        if(transaction is not null)
+            CommitMaterialChange(projectId, connection, transaction, before);
 
         Log.Debug("{LogContext} Collected amount updated. ProjectId={ProjectId}, ItemId={ItemId}, CollectedAmount={CollectedAmount}", LogContext, projectId, itemId, collectedAmount);
     }
@@ -355,8 +381,11 @@ public class ProjectMaterialService
             throw new ArgumentException("A replacement material is required for the replaced state.", nameof(replacementItemId));
 
         using SqliteConnection connection = _databaseService.CreateConnection();
+        using SqliteTransaction? transaction = _materialHistoryService?.ProjectId == projectId ? connection.BeginTransaction() : null;
+        MaterialHistoryService.MaterialSnapshot[]? before = transaction is null ? null : ReadHistorySnapshot(projectId, connection, transaction);
         using SqliteCommand command = connection.CreateCommand();
 
+        command.Transaction = transaction;
         command.CommandText = @"
             UPDATE ProjectMaterials
             SET State = $state,
@@ -379,7 +408,119 @@ public class ProjectMaterialService
 
         EnsureMaterialUpdated(command.ExecuteNonQuery(), projectId, itemId);
 
+        if(transaction is not null)
+            CommitMaterialChange(projectId, connection, transaction, before);
+
         Log.Debug("{LogContext} Material state changed. ProjectId={ProjectId}, ItemId={ItemId}, State={State}, ReplacementItemId={ReplacementItemId}", LogContext, projectId, itemId, state, replacementItemId);
+    }
+
+    private void CommitMaterialChange(Guid projectId, SqliteConnection connection, SqliteTransaction transaction, MaterialHistoryService.MaterialSnapshot[]? before)
+    {
+        MaterialHistoryService.MaterialSnapshot[]? after = before is not null ? ReadHistorySnapshot(projectId, connection, transaction) : null;
+
+        transaction.Commit();
+
+        if(before is not null && after is not null)
+            _materialHistoryService!.Record(before, after);
+    }
+
+    private static MaterialHistoryService.MaterialSnapshot[] ReadHistorySnapshot(Guid projectId, SqliteConnection connection, SqliteTransaction transaction)
+    {
+        List<MaterialHistoryService.MaterialSnapshot> materials = [];
+
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = @"
+            SELECT ItemId, RequiredAmount, CollectedAmount, State, ReplacementItemId, SortOrder
+            FROM ProjectMaterials
+            WHERE ProjectId = $projectId COLLATE NOCASE
+            ORDER BY ItemId COLLATE BINARY;";
+
+        command.Parameters.Add("$projectId", SqliteType.Text).Value = projectId.ToString("D");
+
+        using SqliteDataReader reader = command.ExecuteReader();
+
+        while(reader.Read())
+            materials.Add(new MaterialHistoryService.MaterialSnapshot(reader.GetString(0), reader.GetInt64(1), reader.GetInt64(2), (ProjectMaterialState)reader.GetInt32(3), reader.IsDBNull(4) ? null : reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetInt32(5)));
+
+        return materials.ToArray();
+    }
+
+    internal void RestoreHistorySnapshot(Guid projectId, MaterialHistoryService.MaterialSnapshot[] expected, MaterialHistoryService.MaterialSnapshot[] target)
+    {
+        using SqliteConnection connection = _databaseService.CreateConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+
+        MaterialHistoryService.MaterialSnapshot[] current = ReadHistorySnapshot(projectId, connection, transaction);
+
+        if(!current.SequenceEqual(expected))
+            throw new InvalidOperationException("The material list has changed since this action was recorded. Reopen the project before making further history changes.");
+
+        Dictionary<string, MaterialHistoryService.MaterialSnapshot> currentById = current.ToDictionary(x => x.ItemId, StringComparer.Ordinal);
+        Dictionary<string, MaterialHistoryService.MaterialSnapshot> targetById = target.ToDictionary(x => x.ItemId, StringComparer.Ordinal);
+
+        using SqliteCommand deleteCommand = connection.CreateCommand();
+        deleteCommand.Transaction = transaction;
+        deleteCommand.CommandText = @"
+            DELETE FROM ProjectMaterials
+            WHERE ProjectId = $projectId COLLATE NOCASE AND ItemId = $itemId;";
+        deleteCommand.Parameters.Add("$projectId", SqliteType.Text).Value = projectId.ToString("D");
+        SqliteParameter deleteItemId = deleteCommand.Parameters.Add("$itemId", SqliteType.Text);
+
+        foreach(MaterialHistoryService.MaterialSnapshot material in current)
+        {
+            if(targetById.ContainsKey(material.ItemId))
+                continue;
+
+            deleteItemId.Value = material.ItemId;
+            EnsureMaterialUpdated(deleteCommand.ExecuteNonQuery(), projectId, material.ItemId);
+        }
+
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = @"
+            INSERT INTO ProjectMaterials
+            (
+                ProjectId, ItemId, RequiredAmount, CollectedAmount, State, ReplacementItemId, SortOrder
+            )
+            VALUES
+            (
+                $projectId, $itemId, $requiredAmount, $collectedAmount, $state, $replacementItemId, $sortOrder
+            )
+            ON CONFLICT(ProjectId, ItemId)
+            DO UPDATE SET
+                RequiredAmount = excluded.RequiredAmount,
+                CollectedAmount = excluded.CollectedAmount,
+                State = excluded.State,
+                ReplacementItemId = excluded.ReplacementItemId,
+                SortOrder = excluded.SortOrder;";
+
+        command.Parameters.Add("$projectId", SqliteType.Text).Value = projectId.ToString("D");
+        SqliteParameter itemId = command.Parameters.Add("$itemId", SqliteType.Text);
+        SqliteParameter requiredAmount = command.Parameters.Add("$requiredAmount", SqliteType.Integer);
+        SqliteParameter collectedAmount = command.Parameters.Add("$collectedAmount", SqliteType.Integer);
+        SqliteParameter state = command.Parameters.Add("$state", SqliteType.Integer);
+        SqliteParameter replacementItemId = command.Parameters.Add("$replacementItemId", SqliteType.Text);
+        SqliteParameter sortOrder = command.Parameters.Add("$sortOrder", SqliteType.Integer);
+
+        foreach(MaterialHistoryService.MaterialSnapshot material in target)
+        {
+            if(currentById.TryGetValue(material.ItemId, out MaterialHistoryService.MaterialSnapshot existing) && existing == material)
+                continue;
+
+            itemId.Value = material.ItemId;
+            requiredAmount.Value = material.RequiredAmount;
+            collectedAmount.Value = material.CollectedAmount;
+            state.Value = (int)material.State;
+            replacementItemId.Value = (object?)material.ReplacementItemId ?? DBNull.Value;
+            sortOrder.Value = (object?)material.SortOrder ?? DBNull.Value;
+
+            _ = command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+
+        Log.Information("{LogContext} Material history state restored. ProjectId={ProjectId}, MaterialCount={MaterialCount}", LogContext, projectId, target.Length);
     }
 
     private static Dictionary<string, ExistingMaterialState> GetExistingStates(SqliteConnection connection, SqliteTransaction transaction, Guid projectId)

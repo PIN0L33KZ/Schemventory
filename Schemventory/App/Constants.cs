@@ -50,6 +50,9 @@ internal static class Constants
     internal static readonly Color DefaultColor = Color.FromArgb(58, 55, 55);
     internal static readonly Color DefaultBorderColor = Color.FromArgb(103, 99, 99);
 
+    // Material History
+    internal const int MaterialHistoryLimit = 50;
+
     // Material Drag and Drop
     internal const int MaterialDragStartDistancePixels = 8;
     internal const int MaterialDragUpdateIntervalMilliseconds = 16;

@@ -213,9 +213,19 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap redo_25px {
+        internal static System.Drawing.Bitmap redo_stage0_25px {
             get {
-                object obj = ResourceManager.GetObject("redo_25px", resourceCulture);
+                object obj = ResourceManager.GetObject("redo_stage0_25px", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap redo_stage1_25px {
+            get {
+                object obj = ResourceManager.GetObject("redo_stage1_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -263,9 +273,19 @@ namespace Schemventory.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap undo_25px {
+        internal static System.Drawing.Bitmap undo_stage0_25px {
             get {
-                object obj = ResourceManager.GetObject("undo_25px", resourceCulture);
+                object obj = ResourceManager.GetObject("undo_stage0_25px", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap undo_stage1_25px {
+            get {
+                object obj = ResourceManager.GetObject("undo_stage1_25px", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

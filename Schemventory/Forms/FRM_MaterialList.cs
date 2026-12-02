@@ -12,6 +12,7 @@ public partial class FRM_MaterialList : Form
 
     private readonly Project _project;
     private readonly ProjectMaterialService _projectMaterialService;
+    private readonly MaterialHistoryService _materialHistoryService;
     private readonly MaterialImportService _materialImportService;
     private readonly ProjectFilterSettingsService _projectFilterSettingsService;
     private readonly ItemIconService _itemIconService;
@@ -24,6 +25,7 @@ public partial class FRM_MaterialList : Form
     private bool _updatingScrollbar;
     private bool _interactiveResize;
     private bool _importInProgress;
+    private bool _historyInProgress;
     private string _searchFilter = string.Empty;
     private int? _pendingScrollOffset;
     private long _lastScrollInputTick;
@@ -33,7 +35,9 @@ public partial class FRM_MaterialList : Form
         InitializeComponent();
 
         _project = project;
-        _projectMaterialService = new ProjectMaterialService(databaseService);
+        _materialHistoryService = new MaterialHistoryService(project.Id);
+        _projectMaterialService = new ProjectMaterialService(databaseService, _materialHistoryService);
+        _materialHistoryService.Changed += MaterialHistory_Changed;
         _materialImportService = new MaterialImportService();
         _projectFilterSettingsService = new ProjectFilterSettingsService(databaseService);
         _itemIconService = itemIconService;
@@ -69,6 +73,7 @@ public partial class FRM_MaterialList : Form
             _searchFilter = TBX_SearchFilter.Text.Trim();
             ApplyMaterialView(resetScrollPosition: true);
             _materialViewReady = true;
+            UpdateHistoryButtons();
 
             await Task.Yield();
 
@@ -96,7 +101,7 @@ public partial class FRM_MaterialList : Form
 
     private void MaterialControl_RemoveRequested(ProjectMaterial material)
     {
-        DialogResult result = MessageBox.Show($"Do you really want to remove '{ItemIdService.GetDisplayName(material.ItemId)}' from this project?\n\n" + "This action cannot be undone.", $"Remove material - {Constants.AppName}", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+        DialogResult result = MessageBox.Show($"Do you really want to remove '{ItemIdService.GetDisplayName(material.ItemId)}' from this project?\n\n" + "This action can be undone while this project remains open.", $"Remove material - {Constants.AppName}", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
         if(result != DialogResult.Yes)
         {
@@ -473,13 +478,14 @@ public partial class FRM_MaterialList : Form
 
     private void FRM_MaterialList_FormClosing(object? sender, FormClosingEventArgs e)
     {
-        if(_importInProgress && e.CloseReason == CloseReason.UserClosing)
+        if((_importInProgress || _historyInProgress) && e.CloseReason == CloseReason.UserClosing)
             e.Cancel = true;
     }
 
     private void FRM_MaterialList_FormClosed(object? sender, FormClosedEventArgs e)
     {
         _materialViewReady = false;
+        _materialHistoryService.Changed -= MaterialHistory_Changed;
         TMR_SearchDebounce.Stop();
     }
 
@@ -561,7 +567,7 @@ public partial class FRM_MaterialList : Form
 
     private string[]? GetSchematicDropPaths(DragEventArgs e)
     {
-        if(!_materialViewReady || _importInProgress || _interactiveResize || (e.AllowedEffect & DragDropEffects.Copy) == 0)
+        if(!_materialViewReady || _importInProgress || _historyInProgress || _interactiveResize || (e.AllowedEffect & DragDropEffects.Copy) == 0)
             return null;
 
         try
@@ -597,6 +603,7 @@ public partial class FRM_MaterialList : Form
 
         e.Effect = DragDropEffects.Copy;
         _importInProgress = true;
+        UpdateHistoryButtons();
 
         var materialListEnabled = PNL_MaterialList.Enabled;
         var scrollBarEnabled = VSB_Main.Enabled;
@@ -673,13 +680,103 @@ public partial class FRM_MaterialList : Form
                 VSB_Main.Enabled = scrollBarEnabled;
                 BTN_AddMaterial.Enabled = addMaterialEnabled;
                 UseWaitCursor = previousWaitCursor;
+                UpdateHistoryButtons();
             }
+        }
+    }
+
+    private void MaterialHistory_Changed(object? sender, EventArgs e)
+    {
+        if(IsDisposed || Disposing || !IsHandleCreated || InvokeRequired)
+            return;
+
+        UpdateHistoryButtons();
+    }
+
+    private void UpdateHistoryButtons()
+    {
+        var enabled = _materialViewReady && !_importInProgress && !_historyInProgress;
+
+        BTN_Undo.Enabled = enabled && _materialHistoryService.CanUndo;
+        BTN_Redo.Enabled = enabled && _materialHistoryService.CanRedo;
+
+        BTN_Undo.Image = BTN_Undo.Enabled ? Properties.Resources.undo_stage0_25px : Properties.Resources.undo_stage1_25px;
+        BTN_Redo.Image = BTN_Redo.Enabled ? Properties.Resources.redo_stage0_25px : Properties.Resources.redo_stage1_25px;
+    }
+
+    private void BTN_Undo_Click(object? sender, EventArgs e)
+    {
+        RestoreMaterialHistory(undo: true);
+    }
+
+    private void BTN_Redo_Click(object? sender, EventArgs e)
+    {
+        RestoreMaterialHistory(undo: false);
+    }
+
+    protected override bool ProcessCmdKey(ref Message message, Keys keyData)
+    {
+        if(keyData == (Keys.Control | Keys.Z) || keyData == (Keys.Control | Keys.Y))
+        {
+            if(TBX_SearchFilter.ContainsFocus)
+                return base.ProcessCmdKey(ref message, keyData);
+
+            RestoreMaterialHistory(keyData == (Keys.Control | Keys.Z));
+            return true;
+        }
+
+        return base.ProcessCmdKey(ref message, keyData);
+    }
+
+    private void RestoreMaterialHistory(bool undo)
+    {
+        if(!_materialViewReady || _importInProgress || _historyInProgress || _interactiveResize || (undo ? !_materialHistoryService.CanUndo : !_materialHistoryService.CanRedo))
+            return;
+
+        _historyInProgress = true;
+        UpdateHistoryButtons();
+
+        var historyRestored = false;
+        var actionName = undo ? "Undo" : "Redo";
+
+        try
+        {
+            CancelPendingScrollUpdate();
+
+            void Restore(MaterialHistoryService.MaterialSnapshot[] expected, MaterialHistoryService.MaterialSnapshot[] target)
+            {
+                _projectMaterialService.RestoreHistorySnapshot(_project.Id, expected, target);
+            }
+
+            historyRestored = undo ? _materialHistoryService.Undo(Restore) : _materialHistoryService.Redo(Restore);
+
+            if(!historyRestored)
+                return;
+
+            LoadMaterialList();
+            ApplyMaterialView(resetScrollPosition: false);
+            UpdateStatistics();
+
+            Log.Information("{LogContext} Material history action completed. ProjectId={ProjectId}, Action={Action}", LogContext, _project.Id, actionName);
+        }
+        catch(Exception exception)
+        {
+            Log.Error(exception, "{LogContext} Material history action failed. ProjectId={ProjectId}, Action={Action}, HistoryRestored={HistoryRestored}", LogContext, _project.Id, actionName, historyRestored);
+
+            var message = historyRestored ? "The material change was restored, but the material list could not be refreshed. Reopen the project." : "The material change could not be restored.";
+
+            _ = MessageBox.Show(this, $"{message}\n\n{exception.Message}", $"{actionName} - {Constants.AppName}", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            _historyInProgress = false;
+            UpdateHistoryButtons();
         }
     }
 
     private void BTN_AddMaterial_Click(object? sender, EventArgs e)
     {
-        if(_importInProgress)
+        if(_importInProgress || _historyInProgress)
             return;
 
         Log.Debug("{LogContext} Add material dialog requested. ProjectId={ProjectId}", LogContext, _project.Id);

@@ -29,11 +29,11 @@ partial class ProjectControl
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         PNL_Background = new Guna.UI2.WinForms.Guna2Panel();
         IBN_PinProject = new Guna.UI2.WinForms.Guna2ImageButton();
         IBN_DeleteProject = new Guna.UI2.WinForms.Guna2ImageButton();
@@ -63,13 +63,13 @@ partial class ProjectControl
         PNL_Background.Controls.Add(LBL_CreatedAt);
         PNL_Background.Controls.Add(LBL_SchematicPath);
         PNL_Background.Controls.Add(LBL_ProjectName);
-        PNL_Background.CustomizableEdges = customizableEdges3;
+        PNL_Background.CustomizableEdges = customizableEdges4;
         PNL_Background.FillColor = Color.FromArgb(58, 55, 55);
         PNL_Background.Font = new Font("Leelawadee UI", 11.25F);
         PNL_Background.ForeColor = Color.FromArgb(235, 234, 234);
         PNL_Background.Location = new Point(3, 3);
         PNL_Background.Name = "PNL_Background";
-        PNL_Background.ShadowDecoration.CustomizableEdges = customizableEdges4;
+        PNL_Background.ShadowDecoration.CustomizableEdges = customizableEdges5;
         PNL_Background.Size = new Size(643, 79);
         PNL_Background.TabIndex = 0;
         PNL_Background.UseTransparentBackground = true;
@@ -85,8 +85,8 @@ partial class ProjectControl
         IBN_PinProject.ImageSize = new Size(25, 25);
         IBN_PinProject.Location = new Point(610, 3);
         IBN_PinProject.Name = "IBN_PinProject";
-        IBN_PinProject.PressedState.ImageSize = new Size(25, 25);
-        IBN_PinProject.ShadowDecoration.CustomizableEdges = customizableEdges5;
+        IBN_PinProject.PressedState.ImageSize = new Size(30, 30);
+        IBN_PinProject.ShadowDecoration.CustomizableEdges = customizableEdges1;
         IBN_PinProject.Size = new Size(25, 25);
         IBN_PinProject.TabIndex = 3;
         TTP_Main.SetToolTip(IBN_PinProject, "Pin or unpin this project");
@@ -105,8 +105,8 @@ partial class ProjectControl
         IBN_DeleteProject.ImageSize = new Size(25, 25);
         IBN_DeleteProject.Location = new Point(554, 3);
         IBN_DeleteProject.Name = "IBN_DeleteProject";
-        IBN_DeleteProject.PressedState.ImageSize = new Size(25, 25);
-        IBN_DeleteProject.ShadowDecoration.CustomizableEdges = customizableEdges1;
+        IBN_DeleteProject.PressedState.ImageSize = new Size(30, 30);
+        IBN_DeleteProject.ShadowDecoration.CustomizableEdges = customizableEdges2;
         IBN_DeleteProject.Size = new Size(25, 25);
         IBN_DeleteProject.TabIndex = 1;
         TTP_Main.SetToolTip(IBN_DeleteProject, "Remove this project");
@@ -125,8 +125,8 @@ partial class ProjectControl
         IBN_EditProject.ImageSize = new Size(25, 25);
         IBN_EditProject.Location = new Point(582, 3);
         IBN_EditProject.Name = "IBN_EditProject";
-        IBN_EditProject.PressedState.ImageSize = new Size(25, 25);
-        IBN_EditProject.ShadowDecoration.CustomizableEdges = customizableEdges2;
+        IBN_EditProject.PressedState.ImageSize = new Size(30, 30);
+        IBN_EditProject.ShadowDecoration.CustomizableEdges = customizableEdges3;
         IBN_EditProject.Size = new Size(25, 25);
         IBN_EditProject.TabIndex = 2;
         TTP_Main.SetToolTip(IBN_EditProject, "Edit this project");
@@ -139,7 +139,7 @@ partial class ProjectControl
         PBX_ProjectIcon.Image = Properties.Resources.blueprint_50px;
         PBX_ProjectIcon.Location = new Point(8, 6);
         PBX_ProjectIcon.Name = "PBX_ProjectIcon";
-        PBX_ProjectIcon.Size = new Size(50, 44);
+        PBX_ProjectIcon.Size = new Size(50, 50);
         PBX_ProjectIcon.SizeMode = PictureBoxSizeMode.AutoSize;
         PBX_ProjectIcon.TabIndex = 9;
         PBX_ProjectIcon.TabStop = false;
