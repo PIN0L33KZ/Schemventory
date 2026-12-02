@@ -1,4 +1,5 @@
-﻿using Schemventory.Data;
+﻿using Schemventory.App;
+using Schemventory.Data;
 using Schemventory.Interfaces;
 using Serilog;
 
@@ -24,6 +25,65 @@ public sealed class MaterialImportService
 
         _schematicReaderService = new SchematicReaderService(readers);
         _materialListService = new MaterialListService(materialResolver);
+    }
+
+    internal static bool IsSupportedSchematicFilePath(string filePath)
+    {
+        if(string.IsNullOrWhiteSpace(filePath) || !Path.IsPathFullyQualified(filePath))
+            return false;
+
+        var extension = Path.GetExtension(filePath);
+
+        return extension.Equals(Constants.LitematicExtension, StringComparison.OrdinalIgnoreCase) || extension.Equals(Constants.SpongeSchematicExtension, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public IReadOnlyCollection<MaterialEntry> ReadMaterialLists(IReadOnlyCollection<string> filePaths)
+    {
+        ArgumentNullException.ThrowIfNull(filePaths);
+
+        if(filePaths.Count == 0)
+            throw new ArgumentException("No schematic files were selected.", nameof(filePaths));
+
+        if(!filePaths.All(IsSupportedSchematicFilePath))
+            throw new NotSupportedException("Only Litematica and Sponge schematic files are supported.");
+
+        string[] paths = filePaths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+        foreach(string filePath in paths)
+        {
+            if(!File.Exists(filePath))
+                throw new FileNotFoundException($"Schematic file does not exist or is inaccessible: {filePath}", filePath);
+        }
+
+        Dictionary<string, MaterialEntry> materials = new(StringComparer.Ordinal);
+
+        foreach(string filePath in paths)
+        {
+            try
+            {
+                foreach(MaterialEntry material in ReadMaterialList(filePath))
+                {
+                    ArgumentException.ThrowIfNullOrWhiteSpace(material.Id);
+
+                    if(material.BlocksTotal <= 0)
+                        throw new InvalidDataException($"Invalid material amount for '{material.Id}'.");
+
+                    if(materials.TryGetValue(material.Id, out MaterialEntry? existingMaterial))
+                        existingMaterial.BlocksTotal = checked(existingMaterial.BlocksTotal + material.BlocksTotal);
+                    else
+                        materials.Add(material.Id, new MaterialEntry { Id = material.Id, BlocksTotal = material.BlocksTotal, MaxStackSize = material.MaxStackSize });
+                }
+            }
+            catch(Exception exception)
+            {
+                Log.Error(exception, "{LogContext} Schematic import failed. Path={Path}", LogContext, filePath);
+                throw new InvalidDataException($"Could not import '{Path.GetFileName(filePath)}'.\n\n{exception.Message}", exception);
+            }
+        }
+
+        Log.Information("{LogContext} Combined schematic material list generated. FileCount={FileCount}, MaterialCount={MaterialCount}", LogContext, paths.Length, materials.Count);
+
+        return materials.Values.ToArray();
     }
 
     public IReadOnlyCollection<MaterialEntry> ReadMaterialList(string filePath)

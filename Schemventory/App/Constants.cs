@@ -36,6 +36,10 @@ internal static class Constants
     internal const string DiscordWebsiteButtonLabel = "Project Website";
     internal const string DiscordStoreButtonLabel = "Microsoft Store";
 
+    // Schematic Import
+    internal const string LitematicExtension = ".litematic";
+    internal const string SpongeSchematicExtension = ".schem";
+
     // Material Colours
     internal static readonly Color MissingColor = Color.FromArgb(217, 74, 74);
     internal static readonly Color CollectedColor = Color.FromArgb(71, 213, 166);

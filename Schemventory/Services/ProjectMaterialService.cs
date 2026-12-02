@@ -88,6 +88,81 @@ public class ProjectMaterialService
         Log.Debug("{LogContext} Material added manually. ProjectId={ProjectId}, ItemId={ItemId}, RequiredAmount={RequiredAmount}", LogContext, projectId, itemId, requiredAmount);
     }
 
+    public void Add(Guid projectId, IReadOnlyCollection<MaterialEntry> materials)
+    {
+        ArgumentNullException.ThrowIfNull(materials);
+
+        if(materials.Count == 0)
+            return;
+
+        foreach(MaterialEntry material in materials)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(material.Id);
+
+            if(material.BlocksTotal <= 0)
+                throw new ArgumentOutOfRangeException(nameof(materials), "Imported material amounts must be positive.");
+        }
+
+        var importedAmount = materials.Sum(x => x.BlocksTotal);
+
+        using SqliteConnection connection = _databaseService.CreateConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        using SqliteCommand command = connection.CreateCommand();
+
+        command.Transaction = transaction;
+        command.CommandText = @"
+            SELECT COALESCE(SUM(RequiredAmount), 0)
+            FROM ProjectMaterials
+            WHERE ProjectId = $projectId COLLATE NOCASE;";
+
+        command.Parameters.Add("$projectId", SqliteType.Text).Value = projectId.ToString("D");
+
+        var existingAmount = Convert.ToInt64(command.ExecuteScalar());
+        _ = checked(existingAmount + importedAmount);
+
+        command.CommandText = @"
+            INSERT INTO ProjectMaterials
+            (
+                ProjectId, ItemId, RequiredAmount, CollectedAmount, State, ReplacementItemId
+            )
+            VALUES
+            (
+                $projectId, $itemId, $requiredAmount, 0, $missingState, NULL
+            )
+            ON CONFLICT(ProjectId, ItemId)
+            DO UPDATE SET
+                RequiredAmount = ProjectMaterials.RequiredAmount + excluded.RequiredAmount,
+                State = CASE
+                    WHEN ProjectMaterials.State = $ignoredState THEN $ignoredState
+                    WHEN ProjectMaterials.CollectedAmount >= ProjectMaterials.RequiredAmount + excluded.RequiredAmount THEN $collectedState
+                    WHEN ProjectMaterials.ReplacementItemId IS NOT NULL THEN $replacedState
+                    ELSE $missingState
+                END
+            WHERE ProjectMaterials.RequiredAmount <= $maximumAmount - excluded.RequiredAmount;";
+
+        _ = command.Parameters.AddWithValue("$missingState", (int)ProjectMaterialState.Missing);
+        _ = command.Parameters.AddWithValue("$replacedState", (int)ProjectMaterialState.Replaced);
+        _ = command.Parameters.AddWithValue("$collectedState", (int)ProjectMaterialState.Collected);
+        _ = command.Parameters.AddWithValue("$ignoredState", (int)ProjectMaterialState.Ignored);
+        _ = command.Parameters.AddWithValue("$maximumAmount", long.MaxValue);
+
+        SqliteParameter itemIdParameter = command.Parameters.Add("$itemId", SqliteType.Text);
+        SqliteParameter requiredAmountParameter = command.Parameters.Add("$requiredAmount", SqliteType.Integer);
+
+        foreach(MaterialEntry material in materials)
+        {
+            itemIdParameter.Value = material.Id;
+            requiredAmountParameter.Value = material.BlocksTotal;
+
+            if(command.ExecuteNonQuery() != 1)
+                throw new OverflowException($"The required amount for '{material.Id}' exceeds the supported range.");
+        }
+
+        transaction.Commit();
+
+        Log.Information("{LogContext} Imported materials added. ProjectId={ProjectId}, MaterialCount={MaterialCount}, RequiredAmount={RequiredAmount}", LogContext, projectId, materials.Count, importedAmount);
+    }
+
     public void SaveOpenMaterialOrder(Guid projectId, IReadOnlyList<string> itemIds)
     {
         ArgumentNullException.ThrowIfNull(itemIds);

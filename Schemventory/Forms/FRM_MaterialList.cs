@@ -12,6 +12,7 @@ public partial class FRM_MaterialList : Form
 
     private readonly Project _project;
     private readonly ProjectMaterialService _projectMaterialService;
+    private readonly MaterialImportService _materialImportService;
     private readonly ProjectFilterSettingsService _projectFilterSettingsService;
     private readonly ItemIconService _itemIconService;
     private readonly ItemDataProvider _itemDataProvider;
@@ -22,6 +23,7 @@ public partial class FRM_MaterialList : Form
     private bool _materialViewReady;
     private bool _updatingScrollbar;
     private bool _interactiveResize;
+    private bool _importInProgress;
     private string _searchFilter = string.Empty;
     private int? _pendingScrollOffset;
     private long _lastScrollInputTick;
@@ -32,6 +34,7 @@ public partial class FRM_MaterialList : Form
 
         _project = project;
         _projectMaterialService = new ProjectMaterialService(databaseService);
+        _materialImportService = new MaterialImportService();
         _projectFilterSettingsService = new ProjectFilterSettingsService(databaseService);
         _itemIconService = itemIconService;
         _itemDataProvider = itemDataProvider;
@@ -468,6 +471,12 @@ public partial class FRM_MaterialList : Form
         ApplyMaterialView(resetScrollPosition: true);
     }
 
+    private void FRM_MaterialList_FormClosing(object? sender, FormClosingEventArgs e)
+    {
+        if(_importInProgress && e.CloseReason == CloseReason.UserClosing)
+            e.Cancel = true;
+    }
+
     private void FRM_MaterialList_FormClosed(object? sender, FormClosedEventArgs e)
     {
         _materialViewReady = false;
@@ -550,8 +559,129 @@ public partial class FRM_MaterialList : Form
         }
     }
 
+    private string[]? GetSchematicDropPaths(DragEventArgs e)
+    {
+        if(!_materialViewReady || _importInProgress || _interactiveResize || (e.AllowedEffect & DragDropEffects.Copy) == 0)
+            return null;
+
+        try
+        {
+            if(e.Data?.GetDataPresent(DataFormats.FileDrop, false) != true || e.Data.GetData(DataFormats.FileDrop, false) is not string[] paths || paths.Length == 0)
+                return null;
+
+            if(!paths.All(MaterialImportService.IsSupportedSchematicFilePath))
+                return null;
+
+            return paths;
+        }
+        catch(Exception exception)
+        {
+            Log.Debug(exception, "{LogContext} Could not inspect dropped files. ProjectId={ProjectId}", LogContext, _project.Id);
+            return null;
+        }
+    }
+
+    private void MaterialList_DragOver(object? sender, DragEventArgs e)
+    {
+        e.Effect = GetSchematicDropPaths(e) is not null ? DragDropEffects.Copy : DragDropEffects.None;
+    }
+
+    private async void MaterialList_DragDrop(object? sender, DragEventArgs e)
+    {
+        string[]? droppedPaths = GetSchematicDropPaths(e);
+
+        e.Effect = DragDropEffects.None;
+
+        if(droppedPaths is null)
+            return;
+
+        e.Effect = DragDropEffects.Copy;
+        _importInProgress = true;
+
+        var materialListEnabled = PNL_MaterialList.Enabled;
+        var scrollBarEnabled = VSB_Main.Enabled;
+        var addMaterialEnabled = BTN_AddMaterial.Enabled;
+        var previousWaitCursor = UseWaitCursor;
+        var importCommitted = false;
+
+        try
+        {
+            UseWaitCursor = true;
+            CancelPendingScrollUpdate();
+            PNL_MaterialList.Enabled = false;
+            VSB_Main.Enabled = false;
+            BTN_AddMaterial.Enabled = false;
+
+            string[] filePaths = droppedPaths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+            Log.Debug("{LogContext} Schematic material import requested. ProjectId={ProjectId}, FileCount={FileCount}", LogContext, _project.Id, filePaths.Length);
+
+            IReadOnlyCollection<MaterialEntry> materials = await Task.Run(() => _materialImportService.ReadMaterialLists(filePaths));
+
+            if(IsDisposed || Disposing || !_materialViewReady)
+                return;
+
+            UseWaitCursor = previousWaitCursor;
+
+            if(materials.Count == 0)
+            {
+                _ = MessageBox.Show(this, "The selected schematic files contain no importable materials.", $"Import materials - {Constants.AppName}", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var totalAmount = materials.Sum(x => x.BlocksTotal);
+
+            DialogResult result = MessageBox.Show(this, $"Do you want to import materials from the selected schematic files?\n\nSchematic files: {filePaths.Length:N0}\nDifferent materials: {materials.Count:N0}\nTotal required items: {totalAmount:N0}\n\nImported materials will be added to the existing material list.", $"Import materials - {Constants.AppName}", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+
+            if(result != DialogResult.Yes || IsDisposed || Disposing || !_materialViewReady)
+                return;
+
+            UseWaitCursor = true;
+
+            await Task.Run(() => _projectMaterialService.Add(_project.Id, materials));
+            importCommitted = true;
+
+            if(IsDisposed || Disposing || !_materialViewReady)
+                return;
+
+            LoadMaterialList();
+            ApplyMaterialView(resetScrollPosition: false);
+            UpdateStatistics();
+
+            Log.Information("{LogContext} Schematic materials imported. ProjectId={ProjectId}, FileCount={FileCount}, MaterialCount={MaterialCount}, RequiredAmount={RequiredAmount}", LogContext, _project.Id, filePaths.Length, materials.Count, totalAmount);
+        }
+        catch(Exception exception)
+        {
+            Log.Error(exception, "{LogContext} Schematic material import failed. ProjectId={ProjectId}, ImportCommitted={ImportCommitted}", LogContext, _project.Id, importCommitted);
+
+            if(!IsDisposed && !Disposing && _materialViewReady)
+            {
+                UseWaitCursor = previousWaitCursor;
+
+                var message = importCommitted ? "The materials were imported, but the material list could not be refreshed. Reopen the project before importing again." : "The materials could not be imported. No materials were added.";
+
+                _ = MessageBox.Show(this, $"{message}\n\n{exception.Message}", $"Import materials - {Constants.AppName}", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        finally
+        {
+            _importInProgress = false;
+
+            if(!IsDisposed && !Disposing)
+            {
+                PNL_MaterialList.Enabled = materialListEnabled;
+                VSB_Main.Enabled = scrollBarEnabled;
+                BTN_AddMaterial.Enabled = addMaterialEnabled;
+                UseWaitCursor = previousWaitCursor;
+            }
+        }
+    }
+
     private void BTN_AddMaterial_Click(object? sender, EventArgs e)
     {
+        if(_importInProgress)
+            return;
+
         Log.Debug("{LogContext} Add material dialog requested. ProjectId={ProjectId}", LogContext, _project.Id);
 
         using FRM_AddMaterial addMaterialForm = new(_itemDataProvider, _itemIconService);

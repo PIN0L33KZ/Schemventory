@@ -299,6 +299,9 @@ public sealed class VirtualMaterialPanel : Panel
                 RegisterMouseWheel(materialControl);
                 RegisterDragSources(materialControl);
 
+                if(AllowDrop)
+                    RegisterFileDropTargets(materialControl);
+
                 _controlPool.Add(materialControl);
                 Controls.Add(materialControl);
             }
@@ -558,6 +561,40 @@ public sealed class VirtualMaterialPanel : Panel
         var direction = delta > 0 ? -1 : 1;
 
         MouseWheelScrollRequested?.Invoke(direction * wheelSteps * ScrollStep);
+    }
+
+    private void RegisterFileDropTargets(Control control)
+    {
+        control.AllowDrop = true;
+        control.DragEnter += ChildFile_DragEnter;
+        control.DragOver += ChildFile_DragOver;
+        control.DragDrop += ChildFile_DragDrop;
+
+        foreach(Control child in control.Controls)
+            RegisterFileDropTargets(child);
+    }
+
+    private void ChildFile_DragEnter(object? sender, DragEventArgs e)
+    {
+        OnDragEnter(e);
+    }
+
+    private void ChildFile_DragOver(object? sender, DragEventArgs e)
+    {
+        OnDragOver(e);
+    }
+
+    private void ChildFile_DragDrop(object? sender, DragEventArgs e)
+    {
+        OnDragDrop(e);
+    }
+
+    protected override void OnDragEnter(DragEventArgs e)
+    {
+        base.OnDragEnter(e);
+
+        if(e.Effect == DragDropEffects.Copy)
+            CancelDrag();
     }
 
     private void RegisterDragSources(Control control)

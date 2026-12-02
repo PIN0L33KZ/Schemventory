@@ -178,6 +178,7 @@ partial class FRM_MaterialList
         // 
         // PNL_MaterialList
         // 
+        PNL_MaterialList.AllowDrop = true;
         PNL_MaterialList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         PNL_MaterialList.BackColor = Color.FromArgb(38, 34, 34);
         PNL_MaterialList.Location = new Point(12, 128);
@@ -186,6 +187,9 @@ partial class FRM_MaterialList
         PNL_MaterialList.TabIndex = 0;
         PNL_MaterialList.TabStop = true;
         PNL_MaterialList.ReorderRequested += PNL_MaterialList_ReorderRequested;
+        PNL_MaterialList.DragEnter += MaterialList_DragOver;
+        PNL_MaterialList.DragOver += MaterialList_DragOver;
+        PNL_MaterialList.DragDrop += MaterialList_DragDrop;
         // 
         // VSB_Main
         // 
@@ -270,6 +274,7 @@ partial class FRM_MaterialList
         // 
         // LBL_FilterWarn
         // 
+        LBL_FilterWarn.AllowDrop = true;
         LBL_FilterWarn.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         LBL_FilterWarn.AutoEllipsis = true;
         LBL_FilterWarn.Font = new Font("Leelawadee UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -281,6 +286,9 @@ partial class FRM_MaterialList
         LBL_FilterWarn.Text = "No materials to display based on the current filters.\r\nTry a different filter!";
         LBL_FilterWarn.TextAlign = ContentAlignment.MiddleCenter;
         LBL_FilterWarn.Visible = false;
+        LBL_FilterWarn.DragEnter += MaterialList_DragOver;
+        LBL_FilterWarn.DragOver += MaterialList_DragOver;
+        LBL_FilterWarn.DragDrop += MaterialList_DragDrop;
         // 
         // FPN_Ignored
         // 
@@ -355,6 +363,7 @@ partial class FRM_MaterialList
         Opacity = 0D;
         StartPosition = FormStartPosition.CenterScreen;
         Text = "FRM_MaterialList";
+        FormClosing += FRM_MaterialList_FormClosing;
         FormClosed += FRM_MaterialList_FormClosed;
         Load += FRM_MaterialList_Load;
         ResizeBegin += FRM_MaterialList_ResizeBegin;
