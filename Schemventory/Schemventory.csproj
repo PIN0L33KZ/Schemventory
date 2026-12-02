@@ -11,7 +11,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 
 		<StartupObject>Schemventory.App.Program</StartupObject>
-		<ApplicationIcon>AppIcon.ico</ApplicationIcon>
+		<ApplicationIcon>app_icon_64px.ico</ApplicationIcon>
 
 		<!-- Application version -->
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -40,7 +40,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Content Include="AppIcon.ico" />
+	  <Content Include="app_icon_64px.ico" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -187,9 +187,9 @@ partial class FRM_MaterialList
         PNL_MaterialList.TabIndex = 0;
         PNL_MaterialList.TabStop = true;
         PNL_MaterialList.ReorderRequested += PNL_MaterialList_ReorderRequested;
+        PNL_MaterialList.DragDrop += MaterialList_DragDrop;
         PNL_MaterialList.DragEnter += MaterialList_DragOver;
         PNL_MaterialList.DragOver += MaterialList_DragOver;
-        PNL_MaterialList.DragDrop += MaterialList_DragDrop;
         // 
         // VSB_Main
         // 
@@ -257,16 +257,16 @@ partial class FRM_MaterialList
         BTN_AddMaterial.BackColor = Color.Transparent;
         BTN_AddMaterial.CheckedState.ImageSize = new Size(64, 64);
         BTN_AddMaterial.Cursor = Cursors.Hand;
-        BTN_AddMaterial.HoverState.ImageSize = new Size(30, 30);
+        BTN_AddMaterial.HoverState.ImageSize = new Size(25, 25);
         BTN_AddMaterial.Image = Properties.Resources.add_material_25px;
         BTN_AddMaterial.ImageOffset = new Point(0, 0);
         BTN_AddMaterial.ImageRotate = 0F;
-        BTN_AddMaterial.ImageSize = new Size(30, 30);
-        BTN_AddMaterial.Location = new Point(5, 547);
+        BTN_AddMaterial.ImageSize = new Size(25, 25);
+        BTN_AddMaterial.Location = new Point(3, 549);
         BTN_AddMaterial.Name = "BTN_AddMaterial";
         BTN_AddMaterial.PressedState.ImageSize = new Size(30, 30);
         BTN_AddMaterial.ShadowDecoration.CustomizableEdges = customizableEdges6;
-        BTN_AddMaterial.Size = new Size(30, 30);
+        BTN_AddMaterial.Size = new Size(25, 25);
         BTN_AddMaterial.TabIndex = 4;
         TTP_Main.SetToolTip(BTN_AddMaterial, "Add custom materials");
         BTN_AddMaterial.UseTransparentBackground = true;
@@ -286,9 +286,9 @@ partial class FRM_MaterialList
         LBL_FilterWarn.Text = "No materials to display based on the current filters.\r\nTry a different filter!";
         LBL_FilterWarn.TextAlign = ContentAlignment.MiddleCenter;
         LBL_FilterWarn.Visible = false;
+        LBL_FilterWarn.DragDrop += MaterialList_DragDrop;
         LBL_FilterWarn.DragEnter += MaterialList_DragOver;
         LBL_FilterWarn.DragOver += MaterialList_DragOver;
-        LBL_FilterWarn.DragDrop += MaterialList_DragDrop;
         // 
         // FPN_Ignored
         // 
