@@ -16,6 +16,7 @@ public partial class ProjectControl : UserControl
     public event EventHandler<ProjectControlEventArgs>? EditRequested;
     public event EventHandler<ProjectControlEventArgs>? DeleteRequested;
     public event EventHandler<ProjectControlEventArgs>? PinRequested;
+    public event EventHandler<ProjectControlEventArgs>? DuplicateRequested;
 
     public ProjectControl(Project project)
     {
@@ -54,9 +55,11 @@ public partial class ProjectControl : UserControl
         _isHovered = true;
 
         IBN_EditProject.Show();
+        BTN_DuplicateProject.Show();
         IBN_DeleteProject.Show();
         IBN_PinProject.Show();
         PNL_Background.BorderColor = Color.FromArgb(162, 123, 90);
+        UpdateProjectNameWidth();
 
         _hoverTimer.Start();
     }
@@ -75,9 +78,18 @@ public partial class ProjectControl : UserControl
         _isHovered = false;
 
         IBN_EditProject.Hide();
+        BTN_DuplicateProject.Hide();
         IBN_DeleteProject.Hide();
         IBN_PinProject.Visible = _project.IsPinned;
         PNL_Background.BorderColor = Color.FromArgb(103, 99, 99);
+        UpdateProjectNameWidth();
+    }
+
+    private void UpdateProjectNameWidth()
+    {
+        var rightBoundary = _isHovered ? IBN_DeleteProject.Left : _project.IsPinned ? IBN_PinProject.Left : PNL_Background.ClientSize.Width;
+
+        LBL_ProjectName.Width = Math.Max(0, rightBoundary - LBL_ProjectName.Left - LBL_ProjectName.Margin.Right);
     }
 
     private void LoadProjectData()
@@ -95,6 +107,7 @@ public partial class ProjectControl : UserControl
 
         IBN_PinProject.Image = _project.IsPinned ? Properties.Resources.star_stage1_25px : Properties.Resources.star_stage0_25px;
         IBN_PinProject.Visible = _project.IsPinned || _isHovered;
+        UpdateProjectNameWidth();
 
         if(string.IsNullOrWhiteSpace(_project.SchematicPath))
         {
@@ -148,6 +161,12 @@ public partial class ProjectControl : UserControl
     {
         Log.Debug("{LogContext} Project pin change requested. ProjectId={ProjectId}", LogContext, _project.Id);
         PinRequested?.Invoke(this, new ProjectControlEventArgs(_project));
+    }
+
+    private void BTN_DuplicateProject_Click(object sender, EventArgs e)
+    {
+        Log.Debug("{LogContext} Project duplication requested. ProjectId={ProjectId}", LogContext, _project.Id);
+        DuplicateRequested?.Invoke(this, new ProjectControlEventArgs(_project));
     }
 
     private void ProjectControl_Disposed(object? sender, EventArgs e)

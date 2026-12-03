@@ -54,6 +54,28 @@ public sealed class ProjectFilterSettingsService
         return settings;
     }
 
+    internal void Copy(Guid sourceProjectId, Guid targetProjectId, SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = @"
+            INSERT INTO ProjectFilterSettings
+            (
+                ProjectId, ShowMissing, ShowReplaced, ShowCollected, ShowIgnored
+            )
+            SELECT
+                $targetProjectId, ShowMissing, ShowReplaced, ShowCollected, ShowIgnored
+            FROM ProjectFilterSettings
+            WHERE ProjectId = $sourceProjectId COLLATE NOCASE;";
+
+        command.Parameters.Add("$sourceProjectId", SqliteType.Text).Value = sourceProjectId.ToString("D");
+        command.Parameters.Add("$targetProjectId", SqliteType.Text).Value = targetProjectId.ToString("D");
+
+        _ = command.ExecuteNonQuery();
+
+        Log.Debug("{LogContext} Project filter settings copied. SourceProjectId={SourceProjectId}, TargetProjectId={TargetProjectId}", LogContext, sourceProjectId, targetProjectId);
+    }
+
     public void Save(Guid projectId, ProjectFilterSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);

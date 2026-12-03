@@ -29,10 +29,11 @@ partial class ProjectControl
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+        Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
         PNL_Background = new Guna.UI2.WinForms.Guna2Panel();
         IBN_PinProject = new Guna.UI2.WinForms.Guna2ImageButton();
@@ -44,6 +45,7 @@ partial class ProjectControl
         LBL_SchematicPath = new Label();
         LBL_ProjectName = new Label();
         TTP_Main = new ToolTip(components);
+        BTN_DuplicateProject = new Guna.UI2.WinForms.Guna2ImageButton();
         PNL_Background.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)PBX_ProjectIcon).BeginInit();
         SuspendLayout();
@@ -57,19 +59,20 @@ partial class ProjectControl
         PNL_Background.BorderThickness = 2;
         PNL_Background.Controls.Add(IBN_PinProject);
         PNL_Background.Controls.Add(IBN_DeleteProject);
+        PNL_Background.Controls.Add(BTN_DuplicateProject);
         PNL_Background.Controls.Add(IBN_EditProject);
         PNL_Background.Controls.Add(PBX_ProjectIcon);
         PNL_Background.Controls.Add(LBL_LastOpened);
         PNL_Background.Controls.Add(LBL_CreatedAt);
         PNL_Background.Controls.Add(LBL_SchematicPath);
         PNL_Background.Controls.Add(LBL_ProjectName);
-        PNL_Background.CustomizableEdges = customizableEdges4;
+        PNL_Background.CustomizableEdges = customizableEdges5;
         PNL_Background.FillColor = Color.FromArgb(58, 55, 55);
         PNL_Background.Font = new Font("Leelawadee UI", 11.25F);
         PNL_Background.ForeColor = Color.FromArgb(235, 234, 234);
         PNL_Background.Location = new Point(3, 3);
         PNL_Background.Name = "PNL_Background";
-        PNL_Background.ShadowDecoration.CustomizableEdges = customizableEdges5;
+        PNL_Background.ShadowDecoration.CustomizableEdges = customizableEdges6;
         PNL_Background.Size = new Size(643, 79);
         PNL_Background.TabIndex = 0;
         PNL_Background.UseTransparentBackground = true;
@@ -103,12 +106,12 @@ partial class ProjectControl
         IBN_DeleteProject.ImageOffset = new Point(0, 0);
         IBN_DeleteProject.ImageRotate = 0F;
         IBN_DeleteProject.ImageSize = new Size(25, 25);
-        IBN_DeleteProject.Location = new Point(554, 3);
+        IBN_DeleteProject.Location = new Point(517, 3);
         IBN_DeleteProject.Name = "IBN_DeleteProject";
         IBN_DeleteProject.PressedState.ImageSize = new Size(30, 30);
         IBN_DeleteProject.ShadowDecoration.CustomizableEdges = customizableEdges2;
         IBN_DeleteProject.Size = new Size(25, 25);
-        IBN_DeleteProject.TabIndex = 1;
+        IBN_DeleteProject.TabIndex = 0;
         TTP_Main.SetToolTip(IBN_DeleteProject, "Remove this project");
         IBN_DeleteProject.UseTransparentBackground = true;
         IBN_DeleteProject.Visible = false;
@@ -123,12 +126,12 @@ partial class ProjectControl
         IBN_EditProject.ImageOffset = new Point(0, 0);
         IBN_EditProject.ImageRotate = 0F;
         IBN_EditProject.ImageSize = new Size(25, 25);
-        IBN_EditProject.Location = new Point(582, 3);
+        IBN_EditProject.Location = new Point(548, 3);
         IBN_EditProject.Name = "IBN_EditProject";
         IBN_EditProject.PressedState.ImageSize = new Size(30, 30);
-        IBN_EditProject.ShadowDecoration.CustomizableEdges = customizableEdges3;
+        IBN_EditProject.ShadowDecoration.CustomizableEdges = customizableEdges4;
         IBN_EditProject.Size = new Size(25, 25);
-        IBN_EditProject.TabIndex = 2;
+        IBN_EditProject.TabIndex = 1;
         TTP_Main.SetToolTip(IBN_EditProject, "Edit this project");
         IBN_EditProject.UseTransparentBackground = true;
         IBN_EditProject.Visible = false;
@@ -184,11 +187,13 @@ partial class ProjectControl
         // LBL_ProjectName
         // 
         LBL_ProjectName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        LBL_ProjectName.AutoEllipsis = true;
         LBL_ProjectName.Font = new Font("Leelawadee UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
         LBL_ProjectName.ForeColor = Color.FromArgb(194, 165, 142);
         LBL_ProjectName.Location = new Point(64, 3);
+        LBL_ProjectName.Margin = new Padding(3, 3, 8, 3);
         LBL_ProjectName.Name = "LBL_ProjectName";
-        LBL_ProjectName.Size = new Size(481, 33);
+        LBL_ProjectName.Size = new Size(445, 33);
         LBL_ProjectName.TabIndex = 0;
         LBL_ProjectName.Text = "ProjectName";
         LBL_ProjectName.TextAlign = ContentAlignment.MiddleLeft;
@@ -203,6 +208,26 @@ partial class ProjectControl
         TTP_Main.ReshowDelay = 0;
         TTP_Main.ToolTipIcon = ToolTipIcon.Info;
         TTP_Main.ToolTipTitle = "Information";
+        // 
+        // BTN_DuplicateProject
+        // 
+        BTN_DuplicateProject.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        BTN_DuplicateProject.CheckedState.ImageSize = new Size(25, 25);
+        BTN_DuplicateProject.HoverState.ImageSize = new Size(25, 25);
+        BTN_DuplicateProject.Image = Properties.Resources.duplicate_25px;
+        BTN_DuplicateProject.ImageOffset = new Point(0, 0);
+        BTN_DuplicateProject.ImageRotate = 0F;
+        BTN_DuplicateProject.ImageSize = new Size(25, 25);
+        BTN_DuplicateProject.Location = new Point(579, 3);
+        BTN_DuplicateProject.Name = "BTN_DuplicateProject";
+        BTN_DuplicateProject.PressedState.ImageSize = new Size(30, 30);
+        BTN_DuplicateProject.ShadowDecoration.CustomizableEdges = customizableEdges3;
+        BTN_DuplicateProject.Size = new Size(25, 25);
+        BTN_DuplicateProject.TabIndex = 2;
+        TTP_Main.SetToolTip(BTN_DuplicateProject, "Duplicate this project");
+        BTN_DuplicateProject.UseTransparentBackground = true;
+        BTN_DuplicateProject.Visible = false;
+        BTN_DuplicateProject.Click += BTN_DuplicateProject_Click;
         // 
         // ProjectControl
         // 
@@ -232,4 +257,5 @@ partial class ProjectControl
     private Guna.UI2.WinForms.Guna2ImageButton IBN_DeleteProject;
     private Guna.UI2.WinForms.Guna2ImageButton IBN_PinProject;
     private ToolTip TTP_Main;
+    private Guna.UI2.WinForms.Guna2ImageButton BTN_DuplicateProject;
 }

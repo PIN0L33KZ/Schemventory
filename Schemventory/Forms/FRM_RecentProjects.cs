@@ -14,6 +14,7 @@ public partial class FRM_RecentProjects : Form
 
     private readonly DatabaseService _databaseService;
     private readonly ProjectService _projectService;
+    private readonly ProjectPersistenceService _projectPersistenceService;
     private readonly ItemIconService _itemIconService;
     private readonly ItemDataProvider _itemDataProvider;
     private readonly DiscordPresenceService _discordPresenceService;
@@ -28,6 +29,7 @@ public partial class FRM_RecentProjects : Form
 
         _databaseService = databaseService;
         _projectService = new ProjectService(databaseService);
+        _projectPersistenceService = new ProjectPersistenceService(databaseService);
         _itemIconService = itemIconService;
         _itemDataProvider = itemDataProvider;
         _discordPresenceService = discordPresenceService;
@@ -125,6 +127,7 @@ public partial class FRM_RecentProjects : Form
             projectControl.EditRequested += ProjectControl_EditRequested;
             projectControl.DeleteRequested += ProjectControl_DeleteRequested;
             projectControl.PinRequested += ProjectControl_PinRequested;
+            projectControl.DuplicateRequested += ProjectControl_DuplicateRequested;
 
             projectControls.Add(projectControl);
         }
@@ -207,6 +210,41 @@ public partial class FRM_RecentProjects : Form
 
         e.Project.IsPinned = isPinned;
         LoadProjects();
+    }
+
+    private void ProjectControl_DuplicateRequested(object? sender, ProjectControlEventArgs e)
+    {
+        Log.Debug("{LogContext} Project duplication requested. ProjectId={ProjectId}, Name={ProjectName}", LogContext, e.Project.Id, e.Project.Name);
+
+        DialogResult result = MessageBox.Show(this, $"Do you want to duplicate '{e.Project.Name}'?\n\nInclude the current material collection progress?\n\nYes - Duplicate with current progress.\nNo - Duplicate with reset progress.", $"Duplicate project - {Constants.AppName}", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
+
+        if(result != DialogResult.Yes && result != DialogResult.No)
+            return;
+
+        Project duplicate;
+
+        try
+        {
+            duplicate = _projectPersistenceService.Duplicate(e.Project.Id, result == DialogResult.Yes);
+        }
+        catch(Exception exception)
+        {
+            Log.Error(exception, "{LogContext} Failed to duplicate project. ProjectId={ProjectId}", LogContext, e.Project.Id);
+            _ = MessageBox.Show(this, $"The project could not be duplicated.\n\n{exception.Message}", WindowName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        Log.Information("{LogContext} Project duplicated. SourceProjectId={SourceProjectId}, DuplicateProjectId={DuplicateProjectId}, Name={ProjectName}", LogContext, e.Project.Id, duplicate.Id, duplicate.Name);
+
+        try
+        {
+            LoadProjects();
+        }
+        catch(Exception exception)
+        {
+            Log.Error(exception, "{LogContext} Failed to refresh recent projects after duplication. ProjectId={ProjectId}", LogContext, duplicate.Id);
+            _ = MessageBox.Show(this, $"The project was duplicated, but the project list could not be refreshed. Reopen Schemventory to view the copy.\n\n{exception.Message}", WindowName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void ProjectControl_DeleteRequested(object? sender, ProjectControlEventArgs e)

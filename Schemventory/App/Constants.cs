@@ -1,4 +1,4 @@
-﻿namespace Schemventory.App;
+namespace Schemventory.App;
 
 internal static class Constants
 {
@@ -35,6 +35,9 @@ internal static class Constants
     internal const string DiscordLargeImageKey = "app_icon_512px";
     internal const string DiscordWebsiteButtonLabel = "Project Website";
     internal const string DiscordStoreButtonLabel = "Microsoft Store";
+
+    // Projects
+    internal const string ProjectCopySuffix = "Copy";
 
     // Schematic Import
     internal const string LitematicExtension = ".litematic";

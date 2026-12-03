@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.Sqlite;
+using Microsoft.Data.Sqlite;
 using Schemventory.Data;
 using Serilog;
 
@@ -211,6 +211,43 @@ public class ProjectMaterialService
         CommitMaterialChange(projectId, connection, transaction, before);
 
         Log.Debug("{LogContext} Open material order saved. ProjectId={ProjectId}, Count={Count}", LogContext, projectId, itemIds.Count);
+    }
+
+    internal void Copy(Guid sourceProjectId, Guid targetProjectId, bool includeProgress, SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = @"
+            INSERT INTO ProjectMaterials
+            (
+                ProjectId, ItemId, RequiredAmount, CollectedAmount, State, ReplacementItemId, SortOrder
+            )
+            SELECT
+                $targetProjectId,
+                ItemId,
+                RequiredAmount,
+                CASE WHEN $includeProgress = 1 THEN CollectedAmount ELSE 0 END,
+                CASE
+                    WHEN $includeProgress = 1 THEN State
+                    WHEN State = $ignoredState THEN $ignoredState
+                    WHEN ReplacementItemId IS NOT NULL AND TRIM(ReplacementItemId) <> '' THEN $replacedState
+                    ELSE $missingState
+                END,
+                ReplacementItemId,
+                SortOrder
+            FROM ProjectMaterials
+            WHERE ProjectId = $sourceProjectId COLLATE NOCASE;";
+
+        command.Parameters.Add("$sourceProjectId", SqliteType.Text).Value = sourceProjectId.ToString("D");
+        command.Parameters.Add("$targetProjectId", SqliteType.Text).Value = targetProjectId.ToString("D");
+        _ = command.Parameters.AddWithValue("$includeProgress", includeProgress ? 1 : 0);
+        _ = command.Parameters.AddWithValue("$ignoredState", (int)ProjectMaterialState.Ignored);
+        _ = command.Parameters.AddWithValue("$replacedState", (int)ProjectMaterialState.Replaced);
+        _ = command.Parameters.AddWithValue("$missingState", (int)ProjectMaterialState.Missing);
+
+        var materialCount = command.ExecuteNonQuery();
+
+        Log.Debug("{LogContext} Project materials copied. SourceProjectId={SourceProjectId}, TargetProjectId={TargetProjectId}, MaterialCount={MaterialCount}, IncludeProgress={IncludeProgress}", LogContext, sourceProjectId, targetProjectId, materialCount, includeProgress);
     }
 
     internal void Replace(Guid projectId, IReadOnlyCollection<MaterialEntry> materials, SqliteConnection connection, SqliteTransaction transaction)
