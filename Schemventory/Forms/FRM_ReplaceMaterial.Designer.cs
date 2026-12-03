@@ -179,7 +179,7 @@ partial class FRM_ReplaceMaterial
         LBL_StackSize.AutoEllipsis = true;
         LBL_StackSize.Font = new Font("Leelawadee UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
         LBL_StackSize.ForeColor = Color.FromArgb(151, 148, 148);
-        LBL_StackSize.Location = new Point(14, 198);
+        LBL_StackSize.Location = new Point(14, 192);
         LBL_StackSize.Name = "LBL_StackSize";
         LBL_StackSize.Size = new Size(203, 15);
         LBL_StackSize.TabIndex = 0;
@@ -191,9 +191,9 @@ partial class FRM_ReplaceMaterial
         LBL_ItemId.AutoEllipsis = true;
         LBL_ItemId.Font = new Font("Leelawadee UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
         LBL_ItemId.ForeColor = Color.FromArgb(151, 148, 148);
-        LBL_ItemId.Location = new Point(14, 183);
+        LBL_ItemId.Location = new Point(14, 174);
         LBL_ItemId.Name = "LBL_ItemId";
-        LBL_ItemId.Size = new Size(203, 15);
+        LBL_ItemId.Size = new Size(203, 18);
         LBL_ItemId.TabIndex = 0;
         LBL_ItemId.Text = "minecraft:empty";
         LBL_ItemId.TextAlign = ContentAlignment.MiddleCenter;
