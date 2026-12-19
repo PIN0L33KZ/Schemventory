@@ -1,10 +1,10 @@
-﻿using Schemventory.App;
-using Schemventory.Data;
-
-namespace Schemventory.Services;
+﻿namespace Schemventory.Services;
 
 internal sealed class MaterialHistoryService(Guid projectId)
 {
+    // Material History
+    private const int MaterialHistoryLimit = 50;
+
     private readonly object _sync = new();
     private readonly List<HistoryEntry> _undoEntries = [];
     private readonly List<HistoryEntry> _redoEntries = [];
@@ -56,7 +56,7 @@ internal sealed class MaterialHistoryService(Guid projectId)
             _redoEntries.Clear();
             _undoEntries.Add(new HistoryEntry(before, after));
 
-            if(_undoEntries.Count > Constants.MaterialHistoryLimit)
+            if(_undoEntries.Count > MaterialHistoryLimit)
                 _undoEntries.RemoveAt(0);
         }
 

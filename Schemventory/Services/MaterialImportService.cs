@@ -1,5 +1,4 @@
-﻿using Schemventory.App;
-using Schemventory.Data;
+﻿using Schemventory.Data;
 using Schemventory.Interfaces;
 using Serilog;
 
@@ -8,6 +7,9 @@ namespace Schemventory.Services;
 public sealed class MaterialImportService
 {
     private const string LogContext = "(MaterialImportService)";
+
+    private const string LitematicExtension = ".litematic";
+    private const string SpongeSchematicExtension = ".schem";
 
     private readonly SchematicReaderService _schematicReaderService;
     private readonly MaterialListService _materialListService;
@@ -34,7 +36,7 @@ public sealed class MaterialImportService
 
         var extension = Path.GetExtension(filePath);
 
-        return extension.Equals(Constants.LitematicExtension, StringComparison.OrdinalIgnoreCase) || extension.Equals(Constants.SpongeSchematicExtension, StringComparison.OrdinalIgnoreCase);
+        return extension.Equals(LitematicExtension, StringComparison.OrdinalIgnoreCase) || extension.Equals(SpongeSchematicExtension, StringComparison.OrdinalIgnoreCase);
     }
 
     public IReadOnlyCollection<MaterialEntry> ReadMaterialLists(IReadOnlyCollection<string> filePaths)
@@ -47,9 +49,9 @@ public sealed class MaterialImportService
         if(!filePaths.All(IsSupportedSchematicFilePath))
             throw new NotSupportedException("Only Litematica and Sponge schematic files are supported.");
 
-        string[] paths = filePaths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var paths = filePaths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-        foreach(string filePath in paths)
+        foreach(var filePath in paths)
         {
             if(!File.Exists(filePath))
                 throw new FileNotFoundException($"Schematic file does not exist or is inaccessible: {filePath}", filePath);
@@ -57,7 +59,7 @@ public sealed class MaterialImportService
 
         Dictionary<string, MaterialEntry> materials = new(StringComparer.Ordinal);
 
-        foreach(string filePath in paths)
+        foreach(var filePath in paths)
         {
             try
             {

@@ -26,7 +26,7 @@ public sealed class ItemIconService
 
     public ItemIconService()
     {
-        _cacheDirectory = Path.Combine(Constants.AppCacheDir, "ItemIcons");
+        _cacheDirectory = Path.Combine(Constants.AppCacheDir, "textures");
 
         _ = Directory.CreateDirectory(_cacheDirectory);
 

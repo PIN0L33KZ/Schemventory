@@ -1,5 +1,4 @@
-﻿using Schemventory.App;
-using Schemventory.Services;
+﻿using Schemventory.Services;
 using Serilog;
 using System.Drawing.Drawing2D;
 
@@ -8,6 +7,15 @@ namespace Schemventory.Controls;
 public sealed class VirtualMaterialPanel : Panel
 {
     private const string LogContext = "(VirtualMaterialPanel)";
+    // Material Drag and Drop
+    private const int MaterialDragStartDistancePixels = 8;
+    private const int MaterialDragUpdateIntervalMilliseconds = 16;
+    private const int MaterialDragAutoScrollMarginPixels = 36;
+    private const int MaterialDragAutoScrollStepPixels = 12;
+    private const double MaterialDragPreviewOpacity = 0.25;
+    private static readonly Color MaterialDragPlaceholderColor = Color.FromArgb(162, 123, 90);
+    private static readonly Color MaterialDragPlaceholderBackgroundColor = Color.FromArgb(25, 194, 165, 142);
+
     private const int MaterialControlWidth = 312;
     private const int MaterialControlHeight = 97;
     private const int HorizontalGap = 6;
@@ -16,7 +24,7 @@ public sealed class VirtualMaterialPanel : Panel
 
     private readonly List<MaterialControl> _controlPool = [];
     private readonly DragPlaceholder _dragPlaceholder = new();
-    private readonly System.Windows.Forms.Timer _dragTimer = new() { Interval = Constants.MaterialDragUpdateIntervalMilliseconds };
+    private readonly System.Windows.Forms.Timer _dragTimer = new() { Interval = MaterialDragUpdateIntervalMilliseconds };
     private readonly DragCancelFilter _dragCancelFilter;
 
     private IReadOnlyList<ProjectMaterial> _materials = Array.Empty<ProjectMaterial>();
@@ -686,8 +694,8 @@ public sealed class VirtualMaterialPanel : Panel
             var distanceX = Math.Abs(screenPosition.X - _dragStartScreenPosition.X);
             var distanceY = Math.Abs(screenPosition.Y - _dragStartScreenPosition.Y);
 
-            if(distanceX < Constants.MaterialDragStartDistancePixels &&
-               distanceY < Constants.MaterialDragStartDistancePixels)
+            if(distanceX < MaterialDragStartDistancePixels &&
+               distanceY < MaterialDragStartDistancePixels)
             {
                 return;
             }
@@ -782,10 +790,10 @@ public sealed class VirtualMaterialPanel : Panel
 
         if(MaximumScrollOffset > 0)
         {
-            if(localPosition.Y < Constants.MaterialDragAutoScrollMarginPixels)
-                SetScrollOffset(ScrollOffset - Constants.MaterialDragAutoScrollStepPixels);
-            else if(localPosition.Y >= ClientSize.Height - Constants.MaterialDragAutoScrollMarginPixels)
-                SetScrollOffset(ScrollOffset + Constants.MaterialDragAutoScrollStepPixels);
+            if(localPosition.Y < MaterialDragAutoScrollMarginPixels)
+                SetScrollOffset(ScrollOffset - MaterialDragAutoScrollStepPixels);
+            else if(localPosition.Y >= ClientSize.Height - MaterialDragAutoScrollMarginPixels)
+                SetScrollOffset(ScrollOffset + MaterialDragAutoScrollStepPixels);
         }
 
         var targetIndex = GetDragTargetIndex(localPosition);
@@ -1028,7 +1036,7 @@ public sealed class VirtualMaterialPanel : Panel
             Size = snapshot.Size;
             BackgroundImage = snapshot;
             BackgroundImageLayout = ImageLayout.None;
-            Opacity = Constants.MaterialDragPreviewOpacity;
+            Opacity = MaterialDragPreviewOpacity;
         }
     }
 
@@ -1047,13 +1055,13 @@ public sealed class VirtualMaterialPanel : Panel
         {
             base.OnPaint(eventArgs);
 
-            using SolidBrush backgroundBrush = new(Constants.MaterialDragPlaceholderBackgroundColor);
-            using Pen borderPen = new(Constants.MaterialDragPlaceholderColor, 2f) { DashStyle = DashStyle.Dash };
+            using SolidBrush backgroundBrush = new(MaterialDragPlaceholderBackgroundColor);
+            using Pen borderPen = new(MaterialDragPlaceholderColor, 2f) { DashStyle = DashStyle.Dash };
 
             eventArgs.Graphics.FillRectangle(backgroundBrush, ClientRectangle);
             eventArgs.Graphics.DrawRectangle(borderPen, 2, 2, Math.Max(0, Width - 5), Math.Max(0, Height - 5));
 
-            TextRenderer.DrawText(eventArgs.Graphics, "Move to here", Font, ClientRectangle, Constants.MaterialDragPlaceholderColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            TextRenderer.DrawText(eventArgs.Graphics, "Move to here", Font, ClientRectangle, MaterialDragPlaceholderColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         }
     }
 }

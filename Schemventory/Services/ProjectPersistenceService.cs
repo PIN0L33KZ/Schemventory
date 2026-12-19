@@ -1,5 +1,4 @@
 using Microsoft.Data.Sqlite;
-using Schemventory.App;
 using Schemventory.Data;
 using Serilog;
 
@@ -8,6 +7,8 @@ namespace Schemventory.Services;
 internal sealed class ProjectPersistenceService
 {
     private const string LogContext = "(ProjectPersistenceService)";
+
+    private const string ProjectCopySuffix = "Copy";
 
     private readonly DatabaseService _databaseService;
     private readonly ProjectService _projectService;
@@ -88,14 +89,14 @@ internal sealed class ProjectPersistenceService
                 using SqliteDataReader reader = namesCommand.ExecuteReader();
 
                 while(reader.Read())
-                    existingNames.Add(reader.GetString(0));
+                    _ = existingNames.Add(reader.GetString(0));
             }
 
-            var name = $"{sourceName} ({Constants.ProjectCopySuffix})";
+            var name = $"{sourceName} ({ProjectCopySuffix})";
             var copyNumber = 2;
 
             while(existingNames.Contains(name))
-                name = $"{sourceName} ({Constants.ProjectCopySuffix} {copyNumber++})";
+                name = $"{sourceName} ({ProjectCopySuffix} {copyNumber++})";
 
             DateTime now = DateTime.UtcNow;
 

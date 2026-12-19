@@ -9,6 +9,14 @@ public partial class MaterialControl : UserControl
 {
     private const string LogContext = "(MaterialControl)";
 
+    // Material Colours
+    internal static readonly Color MissingColor = Color.FromArgb(217, 74, 74);
+    internal static readonly Color CollectedColor = Color.FromArgb(71, 213, 166);
+    internal static readonly Color IgnoredColor = Color.FromArgb(215, 172, 97);
+    internal static readonly Color ReplacedColor = Color.FromArgb(43, 133, 187);
+    internal static readonly Color DefaultColor = Color.FromArgb(58, 55, 55);
+    internal static readonly Color DefaultBorderColor = Color.FromArgb(103, 99, 99);
+
     private readonly ItemIconService _itemIconService;
     private readonly ItemDataProvider _itemDataProvider;
     private readonly ProjectMaterialService _projectMaterialService;
@@ -294,7 +302,7 @@ public partial class MaterialControl : UserControl
         switch(material.State)
         {
             case ProjectMaterialState.Missing:
-                LBL_TotalFormatted.ForeColor = Constants.MissingColor;
+                LBL_TotalFormatted.ForeColor = MissingColor;
                 LBL_TotalFormatted.Text = GetMissingText(material);
                 PBX_StateIcon.Image = null;
                 PBX_StateIcon.Hide();
@@ -302,7 +310,7 @@ public partial class MaterialControl : UserControl
                 break;
 
             case ProjectMaterialState.Replaced:
-                LBL_TotalFormatted.ForeColor = Constants.ReplacedColor;
+                LBL_TotalFormatted.ForeColor = ReplacedColor;
                 LBL_TotalFormatted.Text = GetMissingText(material);
                 PBX_StateIcon.Image = Properties.Resources.replaced_35px;
                 PBX_StateIcon.Show();
@@ -310,7 +318,7 @@ public partial class MaterialControl : UserControl
                 break;
 
             case ProjectMaterialState.Collected:
-                LBL_TotalFormatted.ForeColor = Constants.CollectedColor;
+                LBL_TotalFormatted.ForeColor = CollectedColor;
                 LBL_TotalFormatted.Text = "All collected!";
                 PBX_StateIcon.Image = Properties.Resources.checked_35px;
                 PBX_StateIcon.Show();
@@ -318,7 +326,7 @@ public partial class MaterialControl : UserControl
                 break;
 
             case ProjectMaterialState.Ignored:
-                LBL_TotalFormatted.ForeColor = Constants.IgnoredColor;
+                LBL_TotalFormatted.ForeColor = IgnoredColor;
                 LBL_TotalFormatted.Text = "Material Ignored";
                 PBX_StateIcon.Image = Properties.Resources.ignored_35px;
                 PBX_StateIcon.Show();
@@ -332,7 +340,7 @@ public partial class MaterialControl : UserControl
 
     private void ApplyDefaultColors()
     {
-        PNL_Background.BorderColor = Constants.DefaultBorderColor;
+        PNL_Background.BorderColor = DefaultBorderColor;
     }
 
     private Color GetStateColor()
@@ -340,14 +348,14 @@ public partial class MaterialControl : UserControl
         ProjectMaterial? material = BoundMaterial;
 
         return material is null
-            ? Constants.DefaultColor
+            ? DefaultColor
             : material.State switch
             {
-                ProjectMaterialState.Collected => Constants.CollectedColor,
-                ProjectMaterialState.Replaced => Constants.ReplacedColor,
-                ProjectMaterialState.Ignored => Constants.IgnoredColor,
-                ProjectMaterialState.Missing => Constants.MissingColor,
-                _ => Constants.DefaultColor
+                ProjectMaterialState.Collected => CollectedColor,
+                ProjectMaterialState.Replaced => ReplacedColor,
+                ProjectMaterialState.Ignored => IgnoredColor,
+                ProjectMaterialState.Missing => MissingColor,
+                _ => DefaultColor
             };
     }
 

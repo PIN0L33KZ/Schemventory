@@ -2,12 +2,16 @@
 using Schemventory.Data;
 using Schemventory.Services;
 using Serilog;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Schemventory.Forms;
 
 public partial class FRM_NewProject : Form
 {
     private const string LogContext = "(FRM_NewProject)";
+
+    private const string ProjectNameBeautifyPattern = @"[\s_-]+|(?<=[\p{Ll}\p{Nd}])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})";
 
     private readonly ProjectPersistenceService _projectPersistenceService;
     private readonly MaterialImportService _materialImportService;
@@ -212,6 +216,13 @@ public partial class FRM_NewProject : Form
         TBX_SchematicFilePath.SelectionStart = 0;
         TBX_SchematicFilePath.SelectionLength = TBX_SchematicFilePath.TextLength;
         TBX_SchematicFilePath.ScrollToCaret();
+
+        if(string.IsNullOrWhiteSpace(TBX_ProjectName.Text))
+        {
+            var fileName = Path.GetFileNameWithoutExtension(openFileDialog.FileName);
+            var projectName = Regex.Replace(fileName, ProjectNameBeautifyPattern, " ").Trim();
+            TBX_ProjectName.Text = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(projectName);
+        }
 
         Log.Debug("{LogContext} Schematic file selected. Path={Path}", LogContext, openFileDialog.FileName);
     }
